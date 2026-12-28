@@ -6,73 +6,20 @@
 <meta name="theme-color" content="#f8f5ec">
 <title>Kerala Getaway | SSN Mini Game</title>
 <style>
-:root{color-scheme:light;--cream:#f8f5ec;--paper:#fffdf7;--ink:#24271f;--muted:#73766d;--gold:#bd9645;--gold2:#e1c681;--line:#e6dfcf;--green:#244b39;--green2:#406b4e}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-body{background:radial-gradient(ellipse at 50% 0%,#fff 0,#f8f5ec 65%);padding:24px}
-.shell{width:min(100%,1060px);margin:0 auto}.compact{max-width:900px;padding:8px 0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 24px}
-.back{display:inline-flex;align-items:center;gap:8px;color:var(--green);text-decoration:none;font-weight:750;font-size:.83rem;letter-spacing:.03em}
-.back:hover{color:#9c762b}
-.kicker{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:#9b7a38;font-weight:850}
-h1{font-size:clamp(2.15rem,6vw,4.3rem);letter-spacing:-.07em;line-height:.94;margin:10px 0 10px}
-h1 span{color:var(--gold)}
-.sub{color:var(--muted);line-height:1.65;margin:0;max-width:630px}
-.heading{margin-bottom:24px}
-.scorebar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 12px}
-.scorebox{background:#fffdf8;border:1px solid var(--line);border-radius:15px;padding:13px 17px;box-shadow:0 7px 22px #4d3b1809}
-.scorebox label{display:block;color:#898171;font-size:.65rem;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
-.scorebox strong{display:block;font-variant-numeric:tabular-nums;font-size:1.7rem;line-height:1.15;margin-top:4px;color:var(--green)}
-.gamecard{background:var(--paper);border:1px solid #e9e1d0;border-radius:22px;padding:12px;box-shadow:0 22px 70px #54401b12}
-.canvas-wrap{position:relative;overflow:hidden;border-radius:14px;background:#f5f0df}
-canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;user-select:none;-webkit-user-select:none}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#fff9eac9;backdrop-filter:blur(3px);text-align:center}
-.overlay.hidden{display:none}
-.overlay-panel{max-width:420px;background:#fffdf7;border:1px solid #e5d7b9;border-radius:18px;padding:22px 24px;box-shadow:0 16px 48px #35270e20}
-.overlay-panel h2{font-size:1.65rem;letter-spacing:-.04em;margin:0 0 8px;color:var(--green)}
-.overlay-panel p{color:#73766d;line-height:1.55;margin:0 0 16px;font-size:.9rem}
-.primary{border:0;border-radius:999px;background:linear-gradient(135deg,#d9bd78,#b88d3f);color:#fffdf7;font-weight:900;letter-spacing:.09em;padding:13px 23px;cursor:pointer;box-shadow:0 7px 18px #9b762b38}
-.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
-.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 7px 3px;flex-wrap:wrap}
-.help{font-size:.82rem;color:#77766d;line-height:1.5}
-.jump{display:inline-block;border:1px solid #d6c49b;border-radius:999px;padding:12px 22px;background:#fff9e9;color:#7d5d20;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
-.note{margin:16px 4px 0;color:#858176;font-size:.72rem;line-height:1.6;text-align:center}
-@media(max-width:620px){body{padding:9px}.compact{padding:0}.gamecard{padding:6px;border-radius:14px}.scorebar{gap:8px;margin:4px 0 8px}.scorebox{padding:8px 11px}.scorebox strong{font-size:1.35rem}.actions{align-items:center;padding:9px 4px 2px}.help{flex:1 1 100%;font-size:.75rem}.jump{display:block;flex:1;min-height:48px;font-size:.95rem}.overlay-panel{padding:16px 14px}.overlay-panel h2{font-size:1.3rem}}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:transparent}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
-<div class="shell compact">
-<div class="scorebar" aria-live="polite">
-<div class="scorebox"><label>Current run</label><strong id="score">0000</strong></div>
-<div class="scorebox"><label>Best this session</label><strong id="best">0000</strong></div>
-</div>
-<section class="gamecard">
-<div class="canvas-wrap">
-<canvas id="game" width="960" height="420" aria-label="Kerala Getaway endless runner game. Press the spacebar to jump over obstacles."></canvas>
-<div class="overlay" id="overlay">
-<div class="overlay-panel">
-<h2 id="overlay-title">Ready, macha?</h2>
-<p id="overlay-copy">Press SPACE to jump. Dodge the police jeep, mind the road and don't let the chase catch up.</p>
-<button class="primary" id="start">START RUNNING</button>
-</div>
-</div>
-</div>
-<div class="actions">
-<div class="help">⌨️ Press <b>SPACE</b> to jump · On mobile, tap JUMP</div>
-<button class="jump" id="jump">JUMP ↑</button>
-</div>
-</section>
-</div>
+<canvas id="game" width="960" height="420" aria-label="Kerala Getaway endless runner"></canvas>
 <script>
 (()=>{
  const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
- const scoreEl=document.getElementById("score"),bestEl=document.getElementById("best");
- const overlay=document.getElementById("overlay"),titleEl=document.getElementById("overlay-title"),copyEl=document.getElementById("overlay-copy");
- const startBtn=document.getElementById("start"),jumpBtn=document.getElementById("jump");
  const W=960,H=420,GROUND=324,PLAYER_X=205;
- const BEST_KEY="ssnKeralaGetawayBest";
- let best=Number(sessionStorage.getItem(BEST_KEY)||0),score=0,state="ready";
+ let state="running";
  let playerY=0,vy=0,obstacles=[],spawn=1.4,speed=390,world=0,last=0,elapsed=0,raf=0;
- bestEl.textContent=String(best).padStart(4,"0");
+ let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function palm(x,y,s=1){
@@ -204,10 +151,6 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   drawPlayer(t);
   // tiny kasavu sparkle near the road edge
   ctx.fillStyle="#c39a4b";for(let i=0;i<4;i++){let x=(i*260-world*.7)%W;ctx.globalAlpha=.45;ctx.fillRect(x,GROUND+83,12,2)}ctx.globalAlpha=1;
-  if(state==="ready"||state==="over"){
-   ctx.fillStyle="#31533f";ctx.font="700 16px system-ui";ctx.textAlign="center";
-   ctx.fillText(state==="ready"?"SPACE TO JUMP":"RUN OVER",W/2,35);
-  }
  }
  function rectsHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
  function addObstacle(){
@@ -217,10 +160,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function update(dt){
   elapsed+=dt;world+=speed*dt;
   speed=Math.min(650,speed+dt*5);
-  score+=dt*speed/12;
-  const shown=Math.floor(score);scoreEl.textContent=String(shown).padStart(4,"0");
-  if(shown>best){best=shown;sessionStorage.setItem(BEST_KEY,String(best));bestEl.textContent=String(best).padStart(4,"0")}
-  if(playerY>0||vy<0){playerY+=vy*dt;vy+=1900*dt;if(playerY<=0){playerY=0;vy=0}}
+  if(playerY>0||vy<0){
+   if(jumpHeld&&holdTime<.42&&vy<0)holdTime+=dt;
+   const gravity=(jumpHeld&&holdTime<=.42&&vy<0)?850:1900;
+   playerY+=vy*dt;vy+=gravity*dt;
+   if(playerY<=0){playerY=0;vy=0;jumpsUsed=0;jumpHeld=false;holdTime=0}
+  }
   spawn-=dt;if(spawn<=0){addObstacle();spawn=Math.max(1.05,2.05-(speed-390)/250)+(Math.random()*.45)}
   obstacles.forEach(o=>o.x-=speed*dt);
   obstacles=obstacles.filter(o=>o.x+o.w>-30);
@@ -231,36 +176,43 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   }
  }
  function loop(ts){
-  if(!last)last=ts;const dt=Math.min((ts-last)/1000,.035);last=ts;
+  if(!last)last=ts;
+  const dt=Math.min((ts-last)/1000,.035);
+  last=ts;
   if(state==="running")update(dt);
+  else if(state==="over"){elapsed+=dt;restartIn-=dt;if(restartIn<=0)begin()}
   drawScene(elapsed);
-  if(state==="running")raf=requestAnimationFrame(loop);
+  raf=requestAnimationFrame(loop);
  }
  function begin(){
-  cancelAnimationFrame(raf);score=0;playerY=0;vy=0;obstacles=[];spawn=1.25;speed=390;world=0;elapsed=0;last=0;state="running";
-  scoreEl.textContent="0000";overlay.classList.add("hidden");raf=requestAnimationFrame(loop);
+  state="running";playerY=0;vy=0;obstacles=[];spawn=1.25;speed=390;world=0;elapsed=0;last=0;
+  jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;
  }
  function endRun(){
-  state="over";cancelAnimationFrame(raf);
-  titleEl.textContent="Aiyo! You got caught.";
-  copyEl.textContent="Run score: "+Math.floor(score)+". Best this session: "+best+". Fancy another escape?";
-  startBtn.textContent="RUN AGAIN";overlay.classList.remove("hidden");
-  drawScene(elapsed);
+  state="over";restartIn=.95;jumpHeld=false;holdTime=0;
  }
- function jump(){
-  if(state==="ready"||state==="over"){begin();return}
-  if(playerY===0&&vy===0)vy=-720;
+ function jumpDown(){
+  if(state==="over")begin();
+  if(jumpsUsed>=2)return;
+  jumpsUsed++;
+  vy=jumpsUsed===1?-720:-650;
+  jumpHeld=true;holdTime=0;
  }
- startBtn.addEventListener("click",begin);
- // Pointer handling avoids delayed or swallowed mobile click events.
- jumpBtn.addEventListener("pointerdown",e=>{e.preventDefault();jump();},{passive:false});
- jumpBtn.addEventListener("click",e=>{if(e.detail===0)jump();});
+ function jumpUp(){jumpHeld=false}
+ canvas.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  jumpDown();
+ },{passive:false});
+ canvas.addEventListener("pointerup",jumpUp);
+ canvas.addEventListener("pointercancel",jumpUp);
+ window.addEventListener("pointerup",jumpUp);
+ window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!e.repeat){e.preventDefault();jump()}
+  if(e.code==="Space"&&!e.repeat){e.preventDefault();jumpDown()}
  });
- window.addEventListener("touchmove",e=>{if(state==="running"&&e.target===jumpBtn)e.preventDefault()},{passive:false});
- canvas.addEventListener("pointerdown",()=>{if(state==="running")jump();else begin()});
- drawScene(0);
+ window.addEventListener("keyup",e=>{if(e.code==="Space")jumpUp()});
+ raf=requestAnimationFrame(loop);
 })();
 </script>
 </body>
