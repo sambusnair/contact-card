@@ -9,7 +9,7 @@
 :root{color-scheme:light;--cream:#f8f5ec;--paper:#fffdf7;--ink:#24271f;--muted:#73766d;--gold:#bd9645;--gold2:#e1c681;--line:#e6dfcf;--green:#244b39;--green2:#406b4e}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 body{background:radial-gradient(ellipse at 50% 0%,#fff 0,#f8f5ec 65%);padding:24px}
-.shell{width:min(100%,1060px);margin:0 auto}
+.shell{width:min(100%,1060px);margin:0 auto}.compact{max-width:900px;padding:8px 0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 24px}
 .back{display:inline-flex;align-items:center;gap:8px;color:var(--green);text-decoration:none;font-weight:750;font-size:.83rem;letter-spacing:.03em}
 .back:hover{color:#9c762b}
@@ -24,7 +24,7 @@ h1 span{color:var(--gold)}
 .scorebox strong{display:block;font-variant-numeric:tabular-nums;font-size:1.7rem;line-height:1.15;margin-top:4px;color:var(--green)}
 .gamecard{background:var(--paper);border:1px solid #e9e1d0;border-radius:22px;padding:12px;box-shadow:0 22px 70px #54401b12}
 .canvas-wrap{position:relative;overflow:hidden;border-radius:14px;background:#f5f0df}
-canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:manipulation}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;user-select:none;-webkit-user-select:none}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#fff9eac9;backdrop-filter:blur(3px);text-align:center}
 .overlay.hidden{display:none}
 .overlay-panel{max-width:420px;background:#fffdf7;border:1px solid #e5d7b9;border-radius:18px;padding:22px 24px;box-shadow:0 16px 48px #35270e20}
@@ -34,22 +34,13 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:ma
 .primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 7px 3px;flex-wrap:wrap}
 .help{font-size:.82rem;color:#77766d;line-height:1.5}
-.jump{display:none;border:1px solid #d6c49b;border-radius:999px;padding:10px 17px;background:#fff9e9;color:#7d5d20;font-weight:850}
+.jump{display:inline-block;border:1px solid #d6c49b;border-radius:999px;padding:12px 22px;background:#fff9e9;color:#7d5d20;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
 .note{margin:16px 4px 0;color:#858176;font-size:.72rem;line-height:1.6;text-align:center}
-@media(max-width:620px){body{padding:16px}.top{margin-bottom:18px}.gamecard{padding:7px;border-radius:17px}.scorebar{gap:8px;margin-top:17px}.scorebox{padding:11px 13px}.scorebox strong{font-size:1.45rem}.actions{align-items:stretch}.help{flex:1 1 100%}.jump{display:inline-block;flex:1}.overlay-panel{padding:18px 17px}.overlay-panel h2{font-size:1.35rem}}
+@media(max-width:620px){body{padding:9px}.compact{padding:0}.gamecard{padding:6px;border-radius:14px}.scorebar{gap:8px;margin:4px 0 8px}.scorebox{padding:8px 11px}.scorebox strong{font-size:1.35rem}.actions{align-items:center;padding:9px 4px 2px}.help{flex:1 1 100%;font-size:.75rem}.jump{display:block;flex:1;min-height:48px;font-size:.95rem}.overlay-panel{padding:16px 14px}.overlay-panel h2{font-size:1.3rem}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header class="top">
-<a class="back" href="./">← Back to the SSN page</a>
-<div class="kicker">SSN · Mini game</div>
-</header>
-<section class="heading">
-<div class="kicker">A little Kerala chaos</div>
-<h1>Kerala <span>Getaway</span></h1>
-<p class="sub">The tea is hot, the road is busy, and someone is right behind you. Keep running, dodge the obstacles and see how far you get.</p>
-</section>
+<div class="shell compact">
 <div class="scorebar" aria-live="polite">
 <div class="scorebox"><label>Current run</label><strong id="score">0000</strong></div>
 <div class="scorebox"><label>Best this session</label><strong id="best">0000</strong></div>
@@ -70,7 +61,6 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:ma
 <button class="jump" id="jump">JUMP ↑</button>
 </div>
 </section>
-<p class="note">A tiny, just-for-fun Kerala road adventure. Best score is kept for this browser tab session.</p>
 </div>
 <script>
 (()=>{
@@ -149,11 +139,19 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:ma
   // head
   ctx.fillStyle="#986344";ctx.beginPath();ctx.arc(0,-96,14,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#26241e";ctx.beginPath();ctx.arc(-1,-103,14,Math.PI,Math.PI*2);ctx.fill();
-  // bottle hand: amber glass tilted as he runs
-  ctx.strokeStyle="#986344";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(18,-69);ctx.lineTo(30,-62);ctx.stroke();
-  ctx.save();ctx.translate(34,-67);ctx.rotate(-.68+Math.sin(t*10)*.12);
-  rounded(-7,-13,14,27,4,"#b77b37","#875b2a");rounded(-4,-19,8,7,2,"#d1ae70");
-  ctx.fillStyle="#f4dc9b";ctx.fillRect(-4,-4,8,6);ctx.restore();
+  // detailed amber bottle; he takes a cheeky swig while sprinting
+  const drinking=(Math.sin(t*1.7)>.78);
+  const handX=drinking?16:30,handY=drinking?-84:-62;
+  ctx.strokeStyle="#986344";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(18,-69);ctx.quadraticCurveTo(drinking?27:25,drinking?-76:-66,handX,handY);ctx.stroke();
+  ctx.save();ctx.translate(drinking?20:34,drinking?-88:-67);ctx.rotate((drinking?-1.35:-.68)+Math.sin(t*10)*.1);
+  // glass body and amber drink
+  rounded(-8,-15,16,31,5,"#9a642f","#684522");
+  rounded(-5,-11,10,22,3,"#c28a3e");
+  ctx.fillStyle="#f2cf7d";ctx.fillRect(-5,-3,10,12);
+  ctx.strokeStyle="#f7e5b2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-8);ctx.lineTo(-5,5);ctx.stroke();
+  rounded(-5,-22,10,8,2,"#d8c18a","#8a6a36");
+  ctx.fillStyle="#f7edcf";ctx.fillRect(-6,-1,12,8);ctx.fillStyle="#6d4a25";ctx.font="bold 5px Arial";ctx.textAlign="center";ctx.fillText("K-TEA",0,5);
+  ctx.restore();
   // free arm swing
   ctx.strokeStyle="#986344";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-17,-68);ctx.lineTo(-29,-55+Math.sin(t*14)*5);ctx.stroke();
   ctx.restore();
@@ -188,7 +186,11 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:ma
   ctx.fillStyle="#856a3f";ctx.fillRect(-13,-83,26,7);ctx.fillRect(-9,-88,18,6);
   ctx.fillStyle="#2b261e";ctx.beginPath();ctx.arc(-1,-74,10,Math.PI,Math.PI*2);ctx.fill();
   ctx.strokeStyle="#2c241c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-69);ctx.lineTo(-2,-67);ctx.moveTo(2,-67);ctx.lineTo(7,-69);ctx.stroke();
-  ctx.strokeStyle="#946b47";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(11,-53);ctx.lineTo(20,-44+Math.sin(elapsed*8)*3);ctx.stroke();
+  const waving=playerY>8;
+  const wave=Math.sin(elapsed*15);
+  const handX=waving?22+wave*3:20,handY=waving?-79+wave*3:-44+Math.sin(elapsed*8)*3;
+  ctx.strokeStyle="#946b47";ctx.lineWidth=6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(11,-53);ctx.lineTo(handX,handY);ctx.stroke();
+  if(waving){ctx.save();ctx.translate(handX,handY);ctx.rotate(-.9+wave*.28);rounded(-3,-42,6,43,3,"#79542f","#4f3825");ctx.fillStyle="#d0b47a";ctx.fillRect(-2,-38,4,4);ctx.restore();}
   ctx.restore();
  }
  function drawCrate(o){
@@ -250,10 +252,13 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:ma
   if(playerY===0&&vy===0)vy=-720;
  }
  startBtn.addEventListener("click",begin);
- jumpBtn.addEventListener("click",jump);
+ // Pointer handling avoids delayed or swallowed mobile click events.
+ jumpBtn.addEventListener("pointerdown",e=>{e.preventDefault();jump();},{passive:false});
+ jumpBtn.addEventListener("click",e=>{if(e.detail===0)jump();});
  window.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!e.repeat){e.preventDefault();jump()}
  });
+ window.addEventListener("touchmove",e=>{if(state==="running"&&e.target===jumpBtn)e.preventDefault()},{passive:false});
  canvas.addEventListener("pointerdown",()=>{if(state==="running")jump();else begin()});
  drawScene(0);
 })();
