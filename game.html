@@ -19,6 +19,8 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  const W=960,H=420,GROUND=324,PLAYER_X=205;
  let state="intro",introTime=0;
  let playerY=0,vy=0,obstacles=[],spawn=1.4,speed=390,world=0,last=0,elapsed=0,raf=0;
+ let score=0,topScore=0;
+ try{topScore=Number(localStorage.getItem("keralaGetawayTopScore")||0)||0}catch(_){}
  let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
@@ -147,6 +149,15 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.save();ctx.translate(o.x,GROUND);rounded(0,-39,42,39,4,"#b98b4d","#80603a");
   ctx.strokeStyle="#e5cc91";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(4,-34);ctx.lineTo(37,-5);ctx.moveTo(37,-34);ctx.lineTo(4,-5);ctx.stroke();ctx.restore();
  }
+ function drawScore(){
+  ctx.save();
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.font="700 16px system-ui, sans-serif";ctx.fillStyle="#31533f";
+  ctx.fillText("SCORE  "+Math.floor(score),W-28,34);
+  ctx.font="600 13px system-ui, sans-serif";ctx.fillStyle="#796b50";
+  ctx.fillText("TOP SCORE  "+Math.floor(topScore),W-28,57);
+  ctx.restore();
+ }
  function drawScene(t){
   drawBackground();
   drawWife(t);
@@ -154,6 +165,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   drawPlayer(t);
   // tiny kasavu sparkle near the road edge
   ctx.fillStyle="#c39a4b";for(let i=0;i<4;i++){let x=(i*260-world*.7)%W;ctx.globalAlpha=.45;ctx.fillRect(x,GROUND+83,12,2)}ctx.globalAlpha=1;
+  drawScore();
  }
 
  function easeInOut(v){v=clamp(v,0,1);return v*v*(3-2*v)}
@@ -172,13 +184,14 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   world=transition*430;
   drawBackground();
   const playerX=440+(PLAYER_X-440)*transition;
-  const wifeX=(960+(570-960)*arrival)+(100-570)*transition;
+  const wifeX=(-75+(320+75)*arrival)+(100-320)*transition;
   drawPlayer(t,playerX,transition>.28?"run":"drink");
   if(t>1.55)drawWife(t,wifeX,transition>.35?"run":"walk");
   if(t>3.35&&t<5.55){
    const fadeIn=easeInOut((t-3.35)/.22),fadeOut=1-easeInOut((t-5.12)/.4);
    drawSpeechBubble(playerX+39,GROUND-184,Math.min(fadeIn,fadeOut));
   }
+  drawScore();
   // A quick burst of movement carries the quiet moment into the chase.
   if(transition>0){
    ctx.save();ctx.globalAlpha=transition*.18;ctx.fillStyle="#fffdf7";
@@ -193,7 +206,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   obstacles.push(type==="jeep"?{type,x:W+35,w:150,h:82}:{type,x:W+35,w:44,h:43});
  }
  function update(dt){
-  elapsed+=dt;world+=speed*dt;
+  elapsed+=dt;score+=dt*10;
+  if(score>topScore){topScore=score;try{localStorage.setItem("keralaGetawayTopScore",String(Math.floor(topScore)))}catch(_){}}
+  world+=speed*dt;
   speed=Math.min(650,speed+dt*5);
   if(playerY>0||vy<0){
    const holding=jumpHeld&&holdTime<.65&&vy<0;
@@ -227,7 +242,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  }
  function begin(){
   state="running";playerY=0;vy=0;obstacles=[];spawn=1.25;speed=390;world=0;elapsed=0;last=0;
-  jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;
+  jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;
  }
  function endRun(){
   state="over";restartIn=.95;jumpHeld=false;holdTime=0;
