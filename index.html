@@ -18,6 +18,7 @@ input{width:100%;padding:14px 16px;border:1px solid #41463a;border-radius:9px;ba
 input:focus{border-color:var(--acid);box-shadow:0 0 0 3px #d5fb5318}
 button{padding:13px;border:0;border-radius:9px;background:var(--acid);color:#11140b;font-weight:800;letter-spacing:.08em;cursor:pointer}
 #message{min-height:1.2em;margin:0;color:#ffb4a9;font-size:.82rem}
+.play-link{display:inline-flex;align-items:center;justify-content:center;margin-top:2px;padding:11px 18px;border:1px solid #c5a765;border-radius:999px;color:#f0dcae;text-decoration:none;font-size:.72rem;font-weight:800;letter-spacing:.12em;transition:background .2s,border-color .2s,transform .2s}.play-link:hover{background:#c5a76518;border-color:#f0dcae;transform:translateY(-2px)}
 #preview{display:none;position:fixed;inset:0;background:var(--bg);z-index:5}
 #preview iframe{width:100%;height:100%;border:0}
 #back{position:fixed;z-index:6;top:14px;right:14px;padding:10px 14px;border:1px solid #d5fb5380;background:#101310;color:var(--acid);border-radius:8px}
@@ -33,6 +34,7 @@ button{padding:13px;border:0;border-radius:9px;background:var(--acid);color:#111
 <button type="submit">ENTER ↗</button>
 </form>
 <p id="message" role="status" aria-live="polite"></p>
+<a class="play-link" href="game.html">PLAY THE KERALA GETAWAY ↗</a>
 </main>
 <section id="preview" aria-label="Existing portfolio preview">
 <button id="back" type="button">BACK</button>
