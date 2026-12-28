@@ -17,7 +17,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
 (()=>{
  const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
  const W=960,H=420,GROUND=324,PLAYER_X=205;
- let state="intro",introTime=0;
+ let state="ready",introTime=0;
  let playerY=0,vy=0,obstacles=[],spawn=1.4,speed=390,world=0,last=0,elapsed=0,raf=0;
  let score=0,topScore=0;
  try{topScore=Number(localStorage.getItem("keralaGetawayTopScore")||0)||0}catch(_){}
@@ -181,7 +181,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.strokeStyle="#594033";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-81);ctx.quadraticCurveTo(0,-78,5,-81);ctx.stroke();
   // His cane swings aggressively whenever the player is airborne.
   ctx.save();ctx.translate(23,-53);
-  const swinging=playerY>4||vy<0;
+  const swinging=playerY>4||vy>0;
   ctx.rotate(swinging ? -0.75+Math.sin(elapsed*27)*0.72 : -0.16);
   rounded(-3,-4,6,54,3,"#65452c","#402d20");
   ctx.strokeStyle="#d8c18a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-5,7,Math.PI,Math.PI*2);ctx.stroke();
@@ -242,6 +242,19 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   // tiny kasavu sparkle near the road edge
   ctx.fillStyle="#c39a4b";for(let i=0;i<4;i++){let x=(i*260-world*.7)%W;ctx.globalAlpha=.45;ctx.fillRect(x,GROUND+83,12,2)}ctx.globalAlpha=1;
   drawScore();
+ }
+ function drawReady(){
+  drawBackground();
+  drawWife(0,155,"walk");
+  drawPlayer(0,440,"drink");
+  drawScore();
+  ctx.save();
+  ctx.shadowColor="#3b34244d";ctx.shadowBlur=18;ctx.shadowOffsetY=6;
+  rounded(335,145,290,76,22,"#fffdf7","#31533f");
+  ctx.shadowColor="transparent";
+  ctx.fillStyle="#31533f";ctx.font="900 29px system-ui, sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("TAP TO PLAY",480,184);
+  ctx.restore();
  }
 
  function easeInOut(v){v=clamp(v,0,1);return v*v*(3-2*v)}
@@ -317,13 +330,13 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(score>topScore){topScore=score;try{localStorage.setItem("keralaGetawayTopScore",String(Math.floor(topScore)))}catch(_){}}
   world+=speed*dt;
   speed=Math.min(900,speed+dt*5);
-  if(playerY>0||vy<0){
-   const holding=jumpHeld&&holdTime<.65&&vy<0;
+  if(playerY>0||vy>0){
+   // Upward velocity is positive; gravity steadily reduces it until the player lands.
+   const holding=jumpHeld&&holdTime<.16&&vy>0;
    if(holding)holdTime+=dt;
-   const gravity=holding?900:1900;
-   // Negative velocity means rising, so jump height increases by subtracting vy.
-   playerY-=vy*dt;
-   vy+=gravity*dt;
+   const gravity=holding?1100:1900;
+   playerY+=vy*dt;
+   vy-=gravity*dt;
    if(playerY<=0){playerY=0;vy=0;jumpsUsed=0;jumpHeld=false;holdTime=0}
   }
   spawn-=dt;if(spawn<=0)spawnWave();
@@ -350,10 +363,16 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   }else if(state==="running")update(dt);
   else if(state==="crash"){
    elapsed+=dt;crashTimer-=dt;updateGlass(dt);
-   if(crashTimer<=0)begin();
-  }else if(state==="over"){elapsed+=dt;restartIn-=dt;if(restartIn<=0)begin()}
-  if(state==="intro")drawIntro(introTime);else drawScene(elapsed,state==="crash"?"fall":(drinkBoostTimer>0?"boostdrink":"run"));
+   if(crashTimer<=0){state="ready";obstacles=[];glassBits=[];drinkBoostTimer=0;}
+  }else if(state==="over"){elapsed+=dt;restartIn-=dt;if(restartIn<=0)state="ready";}
+  if(state==="ready")drawReady();
+  else if(state==="intro")drawIntro(introTime);
+  else drawScene(elapsed,state==="crash"?"fall":(drinkBoostTimer>0?"boostdrink":"run"));
   raf=requestAnimationFrame(loop);
+ }
+ function startIntro(){
+  state="intro";introTime=0;playerY=0;vy=0;obstacles=[];world=0;
+  jumpHeld=false;holdTime=0;jumpsUsed=0;glassBits=[];last=0;
  }
  function begin(){
   state="running";playerY=0;vy=0;obstacles=[];spawn=1.25;speed=390;world=0;elapsed=0;last=0;
@@ -361,7 +380,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  }
  function endRun(){
   if(state!=="running")return;
-  state="crash";crashTimer=1.05;jumpHeld=false;holdTime=0;glassBits=[];
+  state="crash";crashTimer=1.05;jumpHeld=false;holdTime=0;playerY=0;vy=0;glassBits=[];
   const ox=PLAYER_X+31,oy=GROUND-82-playerY+20;
   for(let i=0;i<16;i++){
    const angle=(Math.PI*2*i/16)+Math.random()*.25,velocity=90+Math.random()*210;
@@ -372,7 +391,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(state==="over")begin();
   if(state!=="running"||jumpsUsed>=2)return;
   jumpsUsed++;
-  vy=jumpsUsed===1?-720:-650;
+  vy=jumpsUsed===1?720:650;
   jumpHeld=true;holdTime=0;
  }
  function jumpUp(){jumpHeld=false}
@@ -386,6 +405,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(e.pointerId!==undefined){
    try{canvas.setPointerCapture(e.pointerId)}catch(_){}
   }
+  if(state==="ready"){startIntro();return;}
   jumpDown();
  }
  canvas.addEventListener("pointerdown",handlePress,{passive:false});
@@ -398,7 +418,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  window.addEventListener("touchend",jumpUp,{passive:true});
  window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!e.repeat){e.preventDefault();jumpDown()}
+  if(e.code==="Space"&&!e.repeat){e.preventDefault();if(state==="ready")startIntro();else jumpDown()}
  });
  window.addEventListener("keyup",e=>{if(e.code==="Space")jumpUp()});
  raf=requestAnimationFrame(loop);
