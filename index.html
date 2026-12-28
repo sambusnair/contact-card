@@ -2,80 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050605">
-<title>SSN | Under Construction</title>
-<meta name="description" content="Sambu Satheesan Nair's website is getting a refresh.">
+<title>SSN</title>
 <style>
-:root{color-scheme:dark;--bg:#050605;--panel:#101310;--ink:#f5f6f1;--muted:#a3a69d;--line:#30332e;--acid:#d5fb53}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 15%,#d5fb5314,transparent 42%),linear-gradient(145deg,#050605,#0b0e09 65%,#050605)}
-main{width:min(100%,560px);text-align:center}.mark{width:112px;height:112px;object-fit:contain;margin:0 auto 24px;filter:drop-shadow(0 0 24px #d5fb5320)}
-.eyebrow{font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--acid);font-weight:800}
-h1{font-size:clamp(2.5rem,8vw,4.6rem);line-height:.95;letter-spacing:-.075em;margin:18px 0}
-h1 span{color:var(--acid)}.copy{max-width:420px;margin:0 auto;color:var(--muted);font-size:1rem;line-height:1.7}
-.rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:34px 0}
-.access{display:flex;gap:10px;max-width:420px;margin:0 auto}
-input{flex:1;min-width:0;background:#101310;border:1px solid #41463a;border-radius:10px;padding:15px 16px;color:var(--ink);font:inherit;outline:none}
-input:focus{border-color:var(--acid);box-shadow:0 0 0 3px #d5fb5318}
-button{border:0;border-radius:10px;padding:0 20px;background:var(--acid);color:#11140b;font-weight:850;letter-spacing:.06em;cursor:pointer}
-button:hover{filter:brightness(1.06)}#message{min-height:24px;margin:12px 0 0;color:#ffb4a9;font-size:.82rem}
-footer{margin-top:40px;color:#777d70;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
-#preview{display:none;position:fixed;inset:0;background:var(--bg);z-index:5}
-#preview iframe{width:100%;height:100%;border:0;background:var(--bg)}
-#back{position:fixed;z-index:6;top:14px;right:14px;padding:11px 15px;border:1px solid #d5fb5380;background:#101310;color:var(--acid);border-radius:9px}
-@media(max-width:480px){body{padding:22px}.mark{width:96px;height:96px}.access{flex-direction:column}button{min-height:48px}}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{display:grid;place-items:center;min-height:100svh;background:#050605}
+img{display:block;width:min(46vw,220px);height:auto;max-height:46svh;object-fit:contain}
 </style>
 </head>
 <body>
-<main id="gate">
-<img class="mark" src="ssn-monogram.png" alt="SSN monogram">
-<div class="eyebrow">SSN · Digital presence</div>
-<h1>Something<br><span>better is coming.</span></h1>
-<p class="copy">We're refining the experience. A refreshed space for ideas, work and what's next is under construction.</p>
-<div class="rule"></div>
-<form class="access" id="access-form">
-<input id="access-code" type="text" placeholder="Enter access phrase" aria-label="Access phrase" autocomplete="off" spellcheck="false">
-<button type="submit">ENTER ↗</button>
-</form>
-<p id="message" role="status" aria-live="polite"></p>
-<footer>© <span id="year"></span> Sambu Satheesan Nair</footer>
-</main>
-<section id="preview" aria-label="Existing portfolio preview">
-<button id="back" type="button">← Back to maintenance page</button>
-<iframe id="portfolio-frame" title="Existing SSN portfolio" loading="lazy"></iframe>
-</section>
-<script>
-(()=> {
- const form=document.getElementById("access-form");
- const field=document.getElementById("access-code");
- const message=document.getElementById("message");
- const gate=document.getElementById("gate");
- const preview=document.getElementById("preview");
- const frame=document.getElementById("portfolio-frame");
- document.getElementById("year").textContent=new Date().getFullYear();
- form.addEventListener("submit",event=>{
-  event.preventDefault();
-  if(field.value.trim()==="Demokanikkada"){
-   message.textContent="";
-   gate.style.display="none";
-   preview.style.display="block";
-   frame.src="portfolio.html";
-   document.body.style.padding="0";
-  }else{
-   message.textContent="That phrase doesn't look right. Please try again.";
-   field.focus();
-  }
- });
- document.getElementById("back").addEventListener("click",()=>{
-  frame.src="about:blank";
-  preview.style.display="none";
-  gate.style.display="block";
-  document.body.style.padding="";
-  field.value="";
-  field.focus();
- });
-})();
-</script>
+<img src="ssn-monogram.png" alt="SSN">
 </body>
 </html>
