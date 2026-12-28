@@ -196,10 +196,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   elapsed+=dt;world+=speed*dt;
   speed=Math.min(650,speed+dt*5);
   if(playerY>0||vy<0){
-   const holding=jumpHeld&&holdTime<.65;
+   const holding=jumpHeld&&holdTime<.65&&vy<0;
    if(holding)holdTime+=dt;
-   const gravity=holding?1250:1900;
-   playerY+=vy*dt;vy+=gravity*dt;
+   const gravity=holding?900:1900;
+   // Negative velocity means rising, so jump height increases by subtracting vy.
+   playerY-=vy*dt;
+   vy+=gravity*dt;
    if(playerY<=0){playerY=0;vy=0;jumpsUsed=0;jumpHeld=false;holdTime=0}
   }
   spawn-=dt;if(spawn<=0){addObstacle();spawn=Math.max(1.05,2.05-(speed-390)/250)+(Math.random()*.45)}
@@ -238,14 +240,26 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   jumpHeld=true;holdTime=0;
  }
  function jumpUp(){jumpHeld=false}
- canvas.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ let lastPressAt=0;
+ function handlePress(e){
+  if(e.cancelable)e.preventDefault();
+  const now=Date.now();
+  // iOS may send touch and pointer events for the same finger press.
+  if(now-lastPressAt<90)return;
+  lastPressAt=now;
+  if(e.pointerId!==undefined){
+   try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  }
   jumpDown();
- },{passive:false});
+ }
+ canvas.addEventListener("pointerdown",handlePress,{passive:false});
+ canvas.addEventListener("touchstart",handlePress,{passive:false});
  canvas.addEventListener("pointerup",jumpUp);
  canvas.addEventListener("pointercancel",jumpUp);
+ canvas.addEventListener("touchend",jumpUp,{passive:true});
+ canvas.addEventListener("touchcancel",jumpUp,{passive:true});
  window.addEventListener("pointerup",jumpUp);
+ window.addEventListener("touchend",jumpUp,{passive:true});
  window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!e.repeat){e.preventDefault();jumpDown()}
