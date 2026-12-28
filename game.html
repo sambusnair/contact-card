@@ -161,8 +161,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   elapsed+=dt;world+=speed*dt;
   speed=Math.min(650,speed+dt*5);
   if(playerY>0||vy<0){
-   if(jumpHeld&&holdTime<.42&&vy<0)holdTime+=dt;
-   const gravity=(jumpHeld&&holdTime<=.42&&vy<0)?850:1900;
+   const holding=jumpHeld&&holdTime<.65;
+   if(holding)holdTime+=dt;
+   const gravity=holding?1250:1900;
    playerY+=vy*dt;vy+=gravity*dt;
    if(playerY<=0){playerY=0;vy=0;jumpsUsed=0;jumpHeld=false;holdTime=0}
   }
