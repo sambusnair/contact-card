@@ -8,6 +8,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:transparent}
+html:fullscreen,html:-webkit-full-screen{width:100vw;height:100vh;background:#f8f5ec}
 canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -25,7 +26,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  let nextDrinkScore=300,drinkBoostTimer=0,crashTimer=0,glassBits=[],toddyShopX=-999;
  let footstepTimer=0;
  let distanceMeters=0,nextGirlMeter=400,girlX=-999,girlActive=false,girlReactionPlayed=false,vaayinottamTimer=0;
+ let shopTimer=0,shopStartSpeed=390,fullscreenHintTimer=0;
  const PAUSE_BUTTON={x:22,y:18,w:126,h:44};
+ const FULLSCREEN_BUTTON={x:166,y:18,w:164,h:44};
  let audioCtx=null,audioBus=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function initAudio(){
@@ -115,6 +118,16 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.fillStyle="#31533f";ctx.font="900 13px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("TODDY SHOP",97,-88);
   // Open serving counter, glass jars, tea kettle and stools.
   ctx.fillStyle="#754b31";ctx.fillRect(28,-29,140,8);ctx.fillStyle="#c89b5b";ctx.fillRect(28,-21,140,5);
+  // A fresh amber bottle sits on the counter until the player reaches for it.
+  if(state==="shop"&&shopTimer<1.15){
+   const lift=clamp((shopTimer-.72)/.43,0,1);
+   ctx.save();ctx.translate(112+3*lift,-29-15*lift);
+   rounded(-6,-22,12,22,3,"#9a642f","#684522");
+   rounded(-4,-18,8,15,2,"#c28a3e");
+   ctx.fillStyle="#f2cf7d";ctx.fillRect(-4,-9,8,7);
+   rounded(-3,-28,6,7,2,"#d8c18a","#8a6a36");
+   ctx.restore();
+  }
   for(let i=0;i<3;i++){rounded(42+i*35,-48,17,18,3,"#e5d6ae","#8a6845");ctx.fillStyle="#b67b42";ctx.fillRect(45+i*35,-40,11,7)}
   ctx.fillStyle="#c7c9c3";ctx.beginPath();ctx.ellipse(145,-39,10,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#777c78";ctx.fillRect(137,-42,15,4);
   ctx.fillStyle="#68482f";ctx.fillRect(53,-3,7,13);ctx.fillRect(135,-3,7,13);
@@ -212,8 +225,17 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   const gaze=staring?(girlX>=PLAYER_X?2.8:-2.8):0;
   ctx.fillStyle="#fff0d9";ctx.beginPath();ctx.ellipse(-5,-95,2.8,1.8,0,0,Math.PI*2);ctx.ellipse(5,-95,2.8,1.8,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#211b17";ctx.beginPath();ctx.arc(-5+gaze,-95,1.2,0,Math.PI*2);ctx.arc(5+gaze,-95,1.2,0,Math.PI*2);ctx.fill();
+  // Reach down to the counter bottle during the toddy-shop stop.
+  if(pose==="grab"){
+   const reach=clamp(shopTimer/1.05,0,1);
+   const handX=30-15*reach,handY=-68+16*reach;
+   ctx.strokeStyle="#986344";ctx.lineWidth=7;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(18,-69);ctx.quadraticCurveTo(31,-72,handX,handY);ctx.stroke();
+   ctx.fillStyle="#986344";ctx.beginPath();ctx.ellipse(handX,handY,5,4,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle="#70452f";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(handX+1,handY-2);ctx.lineTo(handX+5,handY-4);ctx.stroke();
+  }
   // Amber bottle: held while running or sipping, gone after a crash.
-  if(pose!=="fall"){
+  else if(pose!=="fall"){
    const drinking=pose==="drink"||pose==="boostdrink"||(Math.sin(t*1.7)>.78);
    const handX=drinking?16:30,handY=drinking?-84:-62;
    ctx.strokeStyle="#986344";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(18,-69);ctx.quadraticCurveTo(drinking?27:25,drinking?-76:-66,handX,handY);ctx.stroke();
@@ -380,6 +402,60 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.fillText(state==="paused"?"▶  RESUME":"Ⅱ  PAUSE",PAUSE_BUTTON.x+PAUSE_BUTTON.w/2,PAUSE_BUTTON.y+PAUSE_BUTTON.h/2+1);
   ctx.restore();
  }
+ function drawFullscreenControl(){
+  ctx.save();
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  rounded(FULLSCREEN_BUTTON.x,FULLSCREEN_BUTTON.y,FULLSCREEN_BUTTON.w,FULLSCREEN_BUTTON.h,13,"#fffdf7","#31533f");
+  ctx.fillStyle="#31533f";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="900 15px system-ui,sans-serif";
+  ctx.fillText(active?"↙  EXIT FULL":"⛶  FULLSCREEN",FULLSCREEN_BUTTON.x+FULLSCREEN_BUTTON.w/2,FULLSCREEN_BUTTON.y+FULLSCREEN_BUTTON.h/2+1);
+  if(fullscreenHintTimer>0)drawSpeechBubble(340,105,"Rotate phone to landscape",.98);
+  ctx.restore();
+ }
+ async function toggleFullscreen(){
+  const active=document.fullscreenElement||document.webkitFullscreenElement;
+  if(active){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen;
+   if(exit){try{await exit.call(document)}catch(_){fullscreenHintTimer=2.7}}
+   return;
+  }
+  let target=document.documentElement;
+  let request=target.requestFullscreen||target.webkitRequestFullscreen;
+  if(!request){target=canvas;request=target.requestFullscreen||target.webkitRequestFullscreen}
+  if(!request){fullscreenHintTimer=3.2;return}
+  try{
+   const result=request.call(target);
+   if(result&&typeof result.then==="function")await result;
+   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape");}
+   catch(_){fullscreenHintTimer=2.7}
+  }catch(_){fullscreenHintTimer=3.2}
+ }
+ function drawShopStop(){
+  drawBackground();
+  drawWife(elapsed+shopTimer,100,"walk");
+  const pose=shopTimer<1.15?"grab":(shopTimer<3.8?"boostdrink":"run");
+  drawPlayer(elapsed+shopTimer,PLAYER_X,pose);
+  if(shopTimer>1.55&&shopTimer<2.55){
+   const fade=Math.min(easeInOut((shopTimer-1.55)/.18),1-easeInOut((shopTimer-2.35)/.20));
+   drawSpeechBubble(PLAYER_X+25,GROUND-184,"Settu",fade);
+  }
+  if(shopTimer>=2.7&&shopTimer<3.75){
+   const fade=Math.min(easeInOut((shopTimer-2.7)/.18),1-easeInOut((shopTimer-3.53)/.20));
+   drawSpeechBubble(22,GROUND-184,"Again Dharu",fade);
+  }
+  drawScore();
+ }
+ function updateShopSequence(dt){
+  shopTimer+=dt;
+  if(shopTimer>=1.15&&shopTimer-dt<1.15)sfxDrink();
+  if(shopTimer>=4.05){
+   state="running";
+   speed=Math.min(900,shopStartSpeed+68);
+   drinkBoostTimer=1.45;
+   toddyShopX=-999;
+   spawn=Math.min(spawn,1.05);
+  }
+ }
  function drawPauseOverlay(){
   ctx.save();ctx.fillStyle="rgba(28,39,31,.54)";ctx.fillRect(0,0,W,H);
   ctx.shadowColor="#18251c55";ctx.shadowBlur=18;
@@ -466,7 +542,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   const dims={jeep:[150,82],crate:[44,43],police:[42,76],father:[58,92],collector:[56,88]}[type];
   const lines={
    father:["Deey","Catch him beti","Jesus"],
-   collector:["Sir EMI","Home loan","bounced cheque"],
+   collector:["Sir EMI","Sir Home loan","Sir bounced cheque"],
    police:["Nikkada!","Rascal!","Veetil poda!","Stop!"],
    jeep:["Nikkada!","Rascal!","Veetil poda!","Stop!"]
   };
@@ -492,11 +568,14 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function update(dt){
   elapsed+=dt;score+=dt*10;
   if(score>=nextDrinkScore){
-   drinkBoostTimer=1.45;
-   toddyShopX=W-145;
-   sfxDrink();
-   speed=Math.min(900,speed+68);
+   // Stop the chase for a visible bottle pickup and two quick lines of dialogue.
+   state="shop";
+   shopTimer=0;
+   shopStartSpeed=speed;
+   toddyShopX=PLAYER_X-100;
    nextDrinkScore+=300;
+   jumpHeld=false;holdTime=0;playerY=0;vy=0;
+   return;
   }
   if(drinkBoostTimer>0)drinkBoostTimer=Math.max(0,drinkBoostTimer-dt);
   if(score>topScore){topScore=score;try{localStorage.setItem("keralaGetawayTopScore",String(Math.floor(topScore)))}catch(_){}}
@@ -552,21 +631,25 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(!last)last=ts;
   const dt=Math.min((ts-last)/1000,.035);
   last=ts;
+  if(fullscreenHintTimer>0)fullscreenHintTimer=Math.max(0,fullscreenHintTimer-dt);
   if(state==="intro"){
    introTime+=dt;
    if(introTime>=5.85)begin();
   }else if(state==="running")update(dt);
+  else if(state==="shop")updateShopSequence(dt);
   else if(state==="crash"){
    elapsed+=dt;crashTimer-=dt;updateGlass(dt);
    if(crashTimer<=0){state="ready";obstacles=[];glassBits=[];drinkBoostTimer=0;}
   }else if(state==="over"){elapsed+=dt;restartIn-=dt;if(restartIn<=0)state="ready";}
   if(state==="ready")drawReady();
   else if(state==="intro")drawIntro(introTime);
+  else if(state==="shop")drawShopStop();
   else{
    drawScene(elapsed,state==="crash"?"fall":(drinkBoostTimer>0?"boostdrink":"run"));
    if(state==="paused")drawPauseOverlay();
    if(state==="running"||state==="paused")drawPauseControl();
   }
+  drawFullscreenControl();
   raf=requestAnimationFrame(loop);
  }
  function startIntro(){
@@ -577,6 +660,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   state="running";playerY=0;vy=0;obstacles=[];spawn=3.0;speed=390;world=0;elapsed=0;last=0;footstepTimer=.25;
   jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=300;drinkBoostTimer=0;crashTimer=0;glassBits=[];toddyShopX=-999;
   distanceMeters=0;nextGirlMeter=400;girlX=-999;girlActive=false;girlReactionPlayed=false;vaayinottamTimer=0;
+  shopTimer=0;shopStartSpeed=390;fullscreenHintTimer=0;
  }
  function endRun(){
   if(state!=="running")return;
@@ -609,6 +693,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   const touch=e.changedTouches&&e.changedTouches.length?e.changedTouches[0]:(e.touches&&e.touches.length?e.touches[0]:e);
   const rect=canvas.getBoundingClientRect();
   const px=(touch.clientX-rect.left)*(W/rect.width),py=(touch.clientY-rect.top)*(H/rect.height);
+  if(px>=FULLSCREEN_BUTTON.x&&px<=FULLSCREEN_BUTTON.x+FULLSCREEN_BUTTON.w&&py>=FULLSCREEN_BUTTON.y&&py<=FULLSCREEN_BUTTON.y+FULLSCREEN_BUTTON.h){
+   toggleFullscreen();jumpUp();return;
+  }
   if(state==="running"&&px>=PAUSE_BUTTON.x&&px<=PAUSE_BUTTON.x+PAUSE_BUTTON.w&&py>=PAUSE_BUTTON.y&&py<=PAUSE_BUTTON.y+PAUSE_BUTTON.h){
    state="paused";jumpUp();return;
   }
@@ -627,6 +714,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  window.addEventListener("touchend",jumpUp,{passive:true});
  window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
+  if(e.code==="KeyF"&&!e.repeat){e.preventDefault();toggleFullscreen();return;}
   if((e.code==="KeyP"||e.code==="Escape")&&!e.repeat){
    if(state==="running"){e.preventDefault();state="paused";jumpUp();return;}
    if(state==="paused"){e.preventDefault();state="running";return;}
