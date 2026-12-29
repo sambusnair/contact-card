@@ -23,7 +23,45 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  try{topScore=Number(localStorage.getItem("keralaGetawayTopScore")||0)||0}catch(_){}
  let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
  let nextDrinkScore=500,drinkBoostTimer=0,crashTimer=0,glassBits=[];
+ let audioCtx=null,audioBus=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function initAudio(){
+  if(audioCtx){if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return}
+  const AudioAPI=window.AudioContext||window.webkitAudioContext;
+  if(!AudioAPI)return;
+  try{
+   audioCtx=new AudioAPI();
+   audioBus=audioCtx.createGain();audioBus.gain.value=.22;audioBus.connect(audioCtx.destination);
+   if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  }catch(_){audioCtx=null;audioBus=null}
+ }
+ function tone(from,to,duration,wave="sine",volume=.16,delay=0){
+  if(!audioCtx||!audioBus)return;
+  try{
+   const start=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type=wave;osc.frequency.setValueAtTime(Math.max(35,from),start);
+   osc.frequency.exponentialRampToValueAtTime(Math.max(35,to),start+duration);
+   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.012);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   osc.connect(gain);gain.connect(audioBus);osc.start(start);osc.stop(start+duration+.025);
+  }catch(_){}
+ }
+ function noiseBurst(duration=.22,volume=.12,filterFreq=1800){
+  if(!audioCtx||!audioBus)return;
+  try{
+   const length=Math.max(1,Math.floor(audioCtx.sampleRate*duration)),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate);
+   const data=buffer.getChannelData(0);
+   for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+   const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+   filter.type="lowpass";filter.frequency.value=filterFreq;
+   gain.gain.setValueAtTime(volume,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
+   src.buffer=buffer;src.connect(filter);filter.connect(gain);gain.connect(audioBus);src.start();src.stop(audioCtx.currentTime+duration);
+  }catch(_){}
+ }
+ function sfxJump(){tone(300,590,.12,"triangle",.13);tone(520,760,.09,"sine",.06,.055)}
+ function sfxDrink(){tone(410,250,.12,"sine",.10);tone(270,190,.17,"triangle",.10,.10);tone(650,880,.10,"sine",.055,.29)}
+ function sfxCrash(){noiseBurst(.28,.22,2600);tone(190,48,.32,"sawtooth",.12);tone(1450,520,.20,"triangle",.08,.06);tone(2100,850,.16,"sine",.055,.10)}
+ function sfxSiren(){tone(620,920,.22,"square",.045);tone(920,620,.22,"square",.045,.24);tone(620,920,.22,"square",.045,.48);tone(920,620,.22,"square",.045,.72)}
  function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function palm(x,y,s=1){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -125,8 +163,14 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.fillStyle="#bd9645";ctx.fillRect(1,-39,122,5);
   
   ctx.fillStyle="#e8d8ad";ctx.fillRect(110,-44,12,9);
-  // roof lights
-  rounded(49,-87,30,8,3,"#b94e42");ctx.fillStyle="#f4f0df";ctx.fillRect(63,-86,3,6);
+  // Alternating red / blue police beacons.
+  const redPhase=Math.floor(elapsed*8)%2===0;
+  ctx.save();
+  ctx.shadowBlur=redPhase?15:5;ctx.shadowColor=redPhase?"#ff263d":"#174dff";
+  rounded(49,-90,14,10,3,redPhase?"#ff3348":"#762d37");
+  ctx.shadowBlur=redPhase?5:15;ctx.shadowColor=redPhase?"#174dff":"#2872ff";
+  rounded(65,-90,14,10,3,redPhase?"#273e9a":"#3677ff");
+  ctx.restore();
   // front bumper
   ctx.fillStyle="#aeb4a7";ctx.fillRect(118,-19,13,5);
   ctx.restore();
@@ -209,6 +253,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   else if(o.type==="father")drawFather(o);
   else if(o.type==="collector")drawDebtCollector(o);
   else drawCrate(o);
+  const nearPlayer=o.x<PLAYER_X+165&&o.x+o.w>PLAYER_X-45;
+  if(nearPlayer&&o.type==="father")drawSpeechBubble(o.x+o.w/2-75,GROUND-184,"deyyy",.98);
+  const crossing=o.type==="collector"&&playerY>38&&o.x<PLAYER_X+55&&o.x+o.w>PLAYER_X-30;
+  if(crossing)drawSpeechBubble(o.x+o.w/2-75,GROUND-184,"sir EMI",.98);
  }
  function updateGlass(dt){
   glassBits.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=520*dt;b.rotation+=b.spin*dt;b.life-=dt*.9});
@@ -238,6 +286,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   drawWife(t);
   obstacles.forEach(drawObstacle);
   drawPlayer(t,PLAYER_X,pose);
+  if(pose==="fall")drawSpeechBubble(PLAYER_X-110,GROUND-185,"Ente kuppi pottiye",clamp(1-crashTimer*.22,.65,1));
   drawGlassBits();
   // tiny kasavu sparkle near the road edge
   ctx.fillStyle="#c39a4b";for(let i=0;i<4;i++){let x=(i*260-world*.7)%W;ctx.globalAlpha=.45;ctx.fillRect(x,GROUND+83,12,2)}ctx.globalAlpha=1;
@@ -259,12 +308,15 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
 
  function easeInOut(v){v=clamp(v,0,1);return v*v*(3-2*v)}
  function drawSpeechBubble(x,y,message="AIYYO..",alpha=1){
+  const bubbleW=clamp(42+message.length*13.2,150,300);
+  x=clamp(x,8,W-bubbleW-8);
   ctx.save();ctx.globalAlpha=alpha;
   ctx.shadowColor="#392c1b35";ctx.shadowBlur=16;ctx.shadowOffsetY=5;
-  rounded(x,y,150,62,17,"#fffdf7","#31533f");
+  rounded(x,y,bubbleW,62,17,"#fffdf7","#31533f");
   ctx.shadowColor="transparent";ctx.fillStyle="#fffdf7";ctx.strokeStyle="#31533f";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(x+28,y+57);ctx.lineTo(x+18,y+75);ctx.lineTo(x+51,y+60);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle="#31533f";ctx.font="900 27px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(message,x+75,y+31);
+  ctx.fillStyle="#31533f";ctx.font=`900 ${Math.min(27,bubbleW/(message.length*.62))}px system-ui, sans-serif`;
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(message,x+bubbleW/2,y+31);
   ctx.restore();
  }
  function drawIntro(t){
@@ -323,6 +375,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   elapsed+=dt;score+=dt*10;
   if(score>=nextDrinkScore){
    drinkBoostTimer=1.45;
+   sfxDrink();
    speed=Math.min(900,speed+68);
    nextDrinkScore+=500;
   }
@@ -340,7 +393,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
    if(playerY<=0){playerY=0;vy=0;jumpsUsed=0;jumpHeld=false;holdTime=0}
   }
   spawn-=dt;if(spawn<=0)spawnWave();
-  obstacles.forEach(o=>o.x-=speed*dt);
+  obstacles.forEach(o=>{
+   o.x-=speed*dt;
+   if(o.type==="jeep"&&!o.sirenPlayed&&o.x<690){o.sirenPlayed=true;sfxSiren()}
+  });
   obstacles=obstacles.filter(o=>o.x+o.w>-30);
   const player={x:PLAYER_X-19,y:GROUND-82-playerY,w:39,h:78};
   for(const o of obstacles){
@@ -380,7 +436,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  }
  function endRun(){
   if(state!=="running")return;
-  state="crash";crashTimer=1.05;jumpHeld=false;holdTime=0;playerY=0;vy=0;glassBits=[];
+  state="crash";crashTimer=1.05;jumpHeld=false;holdTime=0;playerY=0;vy=0;glassBits=[];sfxCrash();
   const ox=PLAYER_X+31,oy=GROUND-82-playerY+20;
   for(let i=0;i<16;i++){
    const angle=(Math.PI*2*i/16)+Math.random()*.25,velocity=90+Math.random()*210;
@@ -392,6 +448,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(state!=="running"||jumpsUsed>=2)return;
   jumpsUsed++;
   vy=jumpsUsed===1?720:650;
+  sfxJump();
   jumpHeld=true;holdTime=0;
  }
  function jumpUp(){jumpHeld=false}
@@ -405,6 +462,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(e.pointerId!==undefined){
    try{canvas.setPointerCapture(e.pointerId)}catch(_){}
   }
+  initAudio();
   if(state==="ready"){startIntro();return;}
   jumpDown();
  }
@@ -418,7 +476,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  window.addEventListener("touchend",jumpUp,{passive:true});
  window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!e.repeat){e.preventDefault();if(state==="ready")startIntro();else jumpDown()}
+  if(e.code==="Space"&&!e.repeat){e.preventDefault();initAudio();if(state==="ready")startIntro();else jumpDown()}
  });
  window.addEventListener("keyup",e=>{if(e.code==="Space")jumpUp()});
  raf=requestAnimationFrame(loop);
