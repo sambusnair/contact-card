@@ -25,7 +25,7 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
  let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
  let nextDrinkScore=300,drinkBoostTimer=0,crashTimer=0,glassBits=[],toddyShopX=-999;
  let footstepTimer=0;
- let distanceMeters=0,nextGirlMeter=400,girlX=-999,girlActive=false,girlReactionPlayed=false,vaayinottamTimer=0;
+ let distanceMeters=0,nextGirlMeter=400,girlX=-999,girlActive=false,girlReactionPlayed=false;
  let shopTimer=0,shopStartSpeed=390,fullscreenHintTimer=0;
  let heartBubbleTimer=-1,slipper=null;
  const CONTROL_SIZE=62,CONTROL_GAP=10,CONTROL_MARGIN=12;
@@ -392,12 +392,12 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   else if(o.type==="collector")drawDebtCollector(o);
   else drawCrate(o);
   const nearPlayer=o.x<PLAYER_X+190&&o.x+o.w>PLAYER_X-55;
-  const isShouting=nearPlayer&&(o.type==="father"||o.type==="police"||o.type==="jeep");
+  const isShouting=nearPlayer&&o.dialogueEnabled&&(o.type==="father"||o.type==="police"||o.type==="jeep");
   if(isShouting){
    drawSpeechBubble(o.x+o.w/2-75,GROUND-184,o.message||"Stop!",.98);
    if(!o.dialoguePlayed){o.dialoguePlayed=true;sfxShout();}
   }
-  const crossing=o.type==="collector"&&playerY>38&&o.x<PLAYER_X+55&&o.x+o.w>PLAYER_X-30;
+  const crossing=o.type==="collector"&&o.dialogueEnabled&&playerY>38&&o.x<PLAYER_X+55&&o.x+o.w>PLAYER_X-30;
   if(crossing){
    drawSpeechBubble(o.x+o.w/2-75,GROUND-184,o.message||"Sir EMI",.98);
    if(!o.dialoguePlayed){o.dialoguePlayed=true;sfxDebt();}
@@ -520,7 +520,6 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   drawSlipper(slipper);
   drawPlayer(t,PLAYER_X,pose);
   drawHeartBubble();
-  if(vaayinottamTimer>0)drawSpeechBubble(18,GROUND-184,"Vaayinottam!",clamp(vaayinottamTimer/.28,0,1));
   if(pose==="fall")drawSpeechBubble(PLAYER_X-110,GROUND-185,"Ente kuppi pottiye",clamp(1-crashTimer*.22,.65,1));
   drawGlassBits();
   // tiny kasavu sparkle near the road edge
@@ -597,7 +596,10 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   };
   const choices=lines[type];
   const message=choices?choices[Math.floor(Math.random()*choices.length)]:null;
-  obstacles.push({type,x,w:dims[0],h:dims[1],message,dialoguePlayed:false,approachPlayed:false,clearPlayed:false,canePlayed:false});
+  // Most encounters stay silent; only a portion get a spoken reaction.
+  const dialogueChance=type==="collector"?.48:(type==="father"?.52:.42);
+  const dialogueEnabled=!!choices&&Math.random()<dialogueChance;
+  obstacles.push({type,x,w:dims[0],h:dims[1],message,dialogueEnabled,dialoguePlayed:false,approachPlayed:false,clearPlayed:false,canePlayed:false});
   return dims[0];
  }
  function spawnWave(){
@@ -637,7 +639,7 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   if(girlActive){
    girlX-=speed*dt;
    if(!girlReactionPlayed&&girlX<PLAYER_X+185&&girlX>PLAYER_X-120){
-    girlReactionPlayed=true;vaayinottamTimer=2.1;heartBubbleTimer=0;sfxWhistle();
+    girlReactionPlayed=true;heartBubbleTimer=0;sfxWhistle();
     // Jesse only throws occasionally, and only in response to this passing-girl moment.
     if(distanceMeters>=200&&!slipper&&Math.random()<.42){
      slipper={x:112,y:GROUND-55,vx:430,vy:-36,rotation:-.18,spin:5.5};
@@ -646,7 +648,6 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
    }
    if(girlX<-130)girlActive=false;
   }
-  if(vaayinottamTimer>0)vaayinottamTimer=Math.max(0,vaayinottamTimer-dt);
   if(heartBubbleTimer>=0){heartBubbleTimer+=dt;if(heartBubbleTimer>2.9)heartBubbleTimer=-1;}
   if(slipper){
    slipper.x+=slipper.vx*dt;slipper.y+=slipper.vy*dt;
@@ -723,7 +724,7 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
  function begin(){
   state="running";playerY=0;vy=0;obstacles=[];spawn=3.0;speed=390;world=0;elapsed=0;last=0;footstepTimer=.25;
   jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=300;drinkBoostTimer=0;crashTimer=0;glassBits=[];toddyShopX=-999;
-  distanceMeters=0;nextGirlMeter=400;girlX=-999;girlActive=false;girlReactionPlayed=false;vaayinottamTimer=0;
+  distanceMeters=0;nextGirlMeter=400;girlX=-999;girlActive=false;girlReactionPlayed=false;
   shopTimer=0;shopStartSpeed=390;fullscreenHintTimer=0;
   heartBubbleTimer=-1;slipper=null;
  }
