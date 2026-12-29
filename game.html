@@ -24,6 +24,8 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
  let nextDrinkScore=300,drinkBoostTimer=0,crashTimer=0,glassBits=[],toddyShopX=-999;
  let footstepTimer=0;
+ let distanceMeters=0,nextGirlMeter=400,girlX=-999,girlActive=false,girlReactionPlayed=false,vaayinottamTimer=0;
+ const PAUSE_BUTTON={x:22,y:18,w:126,h:44};
  let audioCtx=null,audioBus=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function initAudio(){
@@ -69,6 +71,22 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function sfxCane(){noiseBurst(.16,.085,950);tone(240,95,.12,"triangle",.065)}
  function sfxShout(){tone(540,760,.075,"square",.045);tone(760,620,.09,"triangle",.035,.07)}
  function sfxDebt(){tone(880,660,.09,"square",.055);tone(660,440,.13,"square",.045,.09);tone(440,280,.15,"triangle",.045,.22)}
+ function sfxWhistle(){
+  if(!audioCtx||!audioBus)return;
+  try{
+   const start=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type="sine";
+   osc.frequency.setValueAtTime(1050,start);
+   osc.frequency.exponentialRampToValueAtTime(1780,start+.20);
+   osc.frequency.exponentialRampToValueAtTime(1360,start+.48);
+   osc.frequency.exponentialRampToValueAtTime(1660,start+.68);
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.exponentialRampToValueAtTime(.075,start+.035);
+   gain.gain.setValueAtTime(.065,start+.40);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+.76);
+   osc.connect(gain);gain.connect(audioBus);osc.start(start);osc.stop(start+.79);
+  }catch(_){}
+ }
  function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function palm(x,y,s=1){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -145,6 +163,31 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.strokeStyle="#815637";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(11,-62);ctx.lineTo(pose==="walk"?22:25,-70+Math.sin(t*(pose==="walk"?8:12))*5);ctx.stroke();
   ctx.restore();
  }
+ function drawKeralaWoman(t,x){
+  // An adult woman in an elegant Kerala kasavu saree, walking confidently by the roadside.
+  const step=Math.sin(t*7.5)*3;
+  ctx.save();ctx.translate(x,GROUND);
+  ctx.strokeStyle="#76543a";ctx.lineWidth=7;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-6,-18);ctx.lineTo(-9,-3+step);ctx.moveTo(9,-18);ctx.lineTo(13,-3-step);ctx.stroke();
+  // Cream kasavu saree with a deep maroon blouse and gold edging.
+  ctx.fillStyle="#f4e8c9";ctx.beginPath();ctx.moveTo(-17,-67);ctx.quadraticCurveTo(-27,-42,-18,-7);ctx.lineTo(20,-7);ctx.quadraticCurveTo(24,-43,14,-67);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#c49a4d";ctx.fillRect(-18,-16,38,4);ctx.fillRect(-18,-10,38,2);
+  ctx.fillStyle="#713d48";ctx.beginPath();ctx.moveTo(-18,-68);ctx.lineTo(17,-68);ctx.lineTo(19,-48);ctx.lineTo(-18,-47);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#f4e8c9";ctx.beginPath();ctx.moveTo(10,-68);ctx.lineTo(20,-61);ctx.lineTo(-8,-18);ctx.lineTo(-15,-24);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#c49a4d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(10,-67);ctx.lineTo(-14,-25);ctx.stroke();
+  // Face, long dark hair, jasmine flowers and traditional gold jewellery.
+  ctx.fillStyle="#a87555";ctx.beginPath();ctx.arc(0,-84,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#211d1a";ctx.beginPath();ctx.arc(-1,-91,13,Math.PI,Math.PI*2);ctx.fill();ctx.arc(-12,-78,6,0,Math.PI*2);ctx.fill();ctx.arc(12,-78,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fffaf0";for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-9+i*4,-100-(i%2)*2,2.5,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle="#b54243";ctx.beginPath();ctx.arc(0,-84,1.8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#2c211d";ctx.beginPath();ctx.arc(-4,-85,1.2,0,Math.PI*2);ctx.arc(4,-85,1.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#c49a4d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-72,8,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle="#d5ad60";ctx.beginPath();ctx.arc(-12,-79,2.2,0,Math.PI*2);ctx.arc(12,-79,2.2,0,Math.PI*2);ctx.fill();
+  // A small handbag completes the everyday Kerala-town look.
+  ctx.strokeStyle="#594033";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(14,-57);ctx.lineTo(22,-42);ctx.stroke();
+  rounded(17,-44,13,15,3,"#8a5740","#5e392e");
+  ctx.restore();
+ }
  function drawPlayer(t,x=PLAYER_X,pose="run"){
   const jump=pose==="drink"?0:playerY,base=GROUND-jump+(pose==="fall"?16:0);
   const stride=pose==="drink"?0:Math.sin(t*15)*5;
@@ -164,6 +207,11 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.moveTo(-14,-99);ctx.lineTo(-16,-111);ctx.lineTo(-9,-106);ctx.lineTo(-6,-119);
   ctx.lineTo(0,-107);ctx.lineTo(6,-118);ctx.lineTo(8,-105);ctx.lineTo(15,-112);
   ctx.lineTo(13,-98);ctx.quadraticCurveTo(0,-108,-14,-99);ctx.closePath();ctx.fill();
+  // His eyes turn toward the passing woman for a cheeky glance.
+  const staring=girlActive&&girlX>PLAYER_X-35&&girlX<PLAYER_X+235&&x===PLAYER_X;
+  const gaze=staring?(girlX>=PLAYER_X?2.8:-2.8):0;
+  ctx.fillStyle="#fff0d9";ctx.beginPath();ctx.ellipse(-5,-95,2.8,1.8,0,0,Math.PI*2);ctx.ellipse(5,-95,2.8,1.8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#211b17";ctx.beginPath();ctx.arc(-5+gaze,-95,1.2,0,Math.PI*2);ctx.arc(5+gaze,-95,1.2,0,Math.PI*2);ctx.fill();
   // Amber bottle: held while running or sipping, gone after a crash.
   if(pose!=="fall"){
    const drinking=pose==="drink"||pose==="boostdrink"||(Math.sin(t*1.7)>.78);
@@ -320,13 +368,34 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.fillText("SCORE  "+Math.floor(score),W-28,34);
   ctx.font="600 13px system-ui, sans-serif";ctx.fillStyle="#796b50";
   ctx.fillText("TOP SCORE  "+Math.floor(topScore),W-28,57);
+  ctx.font="600 12px system-ui, sans-serif";ctx.fillStyle="#796b50";
+  ctx.fillText("DIST  "+Math.floor(distanceMeters)+" m",W-28,78);
+  ctx.restore();
+ }
+ function drawPauseControl(){
+  ctx.save();
+  rounded(PAUSE_BUTTON.x,PAUSE_BUTTON.y,PAUSE_BUTTON.w,PAUSE_BUTTON.h,13,"#fffdf7","#31533f");
+  ctx.fillStyle="#31533f";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="900 16px system-ui,sans-serif";
+  ctx.fillText(state==="paused"?"▶  RESUME":"Ⅱ  PAUSE",PAUSE_BUTTON.x+PAUSE_BUTTON.w/2,PAUSE_BUTTON.y+PAUSE_BUTTON.h/2+1);
+  ctx.restore();
+ }
+ function drawPauseOverlay(){
+  ctx.save();ctx.fillStyle="rgba(28,39,31,.54)";ctx.fillRect(0,0,W,H);
+  ctx.shadowColor="#18251c55";ctx.shadowBlur=18;
+  rounded(320,148,320,124,22,"#fffdf7","#31533f");
+  ctx.shadowColor="transparent";ctx.fillStyle="#31533f";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font="900 32px system-ui,sans-serif";ctx.fillText("PAUSED",480,190);
+  ctx.font="600 15px system-ui,sans-serif";ctx.fillStyle="#796b50";ctx.fillText("Tap anywhere to resume",480,232);
   ctx.restore();
  }
  function drawScene(t,pose="run"){
   drawBackground();
   drawWife(t);
+  if(girlActive)drawKeralaWoman(t,girlX);
   obstacles.forEach(drawObstacle);
   drawPlayer(t,PLAYER_X,pose);
+  if(vaayinottamTimer>0)drawSpeechBubble(18,GROUND-184,"Vaayinottam!",clamp(vaayinottamTimer/.28,0,1));
   if(pose==="fall")drawSpeechBubble(PLAYER_X-110,GROUND-185,"Ente kuppi pottiye",clamp(1-crashTimer*.22,.65,1));
   drawGlassBits();
   // tiny kasavu sparkle near the road edge
@@ -432,6 +501,19 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(drinkBoostTimer>0)drinkBoostTimer=Math.max(0,drinkBoostTimer-dt);
   if(score>topScore){topScore=score;try{localStorage.setItem("keralaGetawayTopScore",String(Math.floor(topScore)))}catch(_){}}
   world+=speed*dt;
+  // Treat each 10 scroll units as one in-game metre for spaced roadside encounters.
+  distanceMeters+=speed*dt/10;
+  if(distanceMeters>=nextGirlMeter){
+   nextGirlMeter+=400;girlX=W+120;girlActive=true;girlReactionPlayed=false;
+  }
+  if(girlActive){
+   girlX-=speed*dt;
+   if(!girlReactionPlayed&&girlX<PLAYER_X+185&&girlX>PLAYER_X-120){
+    girlReactionPlayed=true;vaayinottamTimer=2.1;sfxWhistle();
+   }
+   if(girlX<-130)girlActive=false;
+  }
+  if(vaayinottamTimer>0)vaayinottamTimer=Math.max(0,vaayinottamTimer-dt);
   if(toddyShopX>-999)toddyShopX-=speed*dt;
   speed=Math.min(900,speed+dt*5);
   footstepTimer-=dt;
@@ -480,7 +562,11 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   }else if(state==="over"){elapsed+=dt;restartIn-=dt;if(restartIn<=0)state="ready";}
   if(state==="ready")drawReady();
   else if(state==="intro")drawIntro(introTime);
-  else drawScene(elapsed,state==="crash"?"fall":(drinkBoostTimer>0?"boostdrink":"run"));
+  else{
+   drawScene(elapsed,state==="crash"?"fall":(drinkBoostTimer>0?"boostdrink":"run"));
+   if(state==="paused")drawPauseOverlay();
+   if(state==="running"||state==="paused")drawPauseControl();
+  }
   raf=requestAnimationFrame(loop);
  }
  function startIntro(){
@@ -490,6 +576,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function begin(){
   state="running";playerY=0;vy=0;obstacles=[];spawn=3.0;speed=390;world=0;elapsed=0;last=0;footstepTimer=.25;
   jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=300;drinkBoostTimer=0;crashTimer=0;glassBits=[];toddyShopX=-999;
+  distanceMeters=0;nextGirlMeter=400;girlX=-999;girlActive=false;girlReactionPlayed=false;vaayinottamTimer=0;
  }
  function endRun(){
   if(state!=="running")return;
@@ -519,6 +606,13 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(e.pointerId!==undefined){
    try{canvas.setPointerCapture(e.pointerId)}catch(_){}
   }
+  const touch=e.changedTouches&&e.changedTouches.length?e.changedTouches[0]:(e.touches&&e.touches.length?e.touches[0]:e);
+  const rect=canvas.getBoundingClientRect();
+  const px=(touch.clientX-rect.left)*(W/rect.width),py=(touch.clientY-rect.top)*(H/rect.height);
+  if(state==="running"&&px>=PAUSE_BUTTON.x&&px<=PAUSE_BUTTON.x+PAUSE_BUTTON.w&&py>=PAUSE_BUTTON.y&&py<=PAUSE_BUTTON.y+PAUSE_BUTTON.h){
+   state="paused";jumpUp();return;
+  }
+  if(state==="paused"){state="running";return;}
   initAudio();
   if(state==="ready"){startIntro();return;}
   jumpDown();
@@ -533,6 +627,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  window.addEventListener("touchend",jumpUp,{passive:true});
  window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
+  if((e.code==="KeyP"||e.code==="Escape")&&!e.repeat){
+   if(state==="running"){e.preventDefault();state="paused";jumpUp();return;}
+   if(state==="paused"){e.preventDefault();state="running";return;}
+  }
   if(e.code==="Space"&&!e.repeat){e.preventDefault();initAudio();if(state==="ready")startIntro();else jumpDown()}
  });
  window.addEventListener("keyup",e=>{if(e.code==="Space")jumpUp()});
