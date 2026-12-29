@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:transparent}
 html:fullscreen,html:-webkit-full-screen{width:100vw;height:100vh;background:#f8f5ec}
-canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -28,8 +28,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  let distanceMeters=0,nextGirlMeter=400,girlX=-999,girlActive=false,girlReactionPlayed=false,vaayinottamTimer=0;
  let shopTimer=0,shopStartSpeed=390,fullscreenHintTimer=0;
  let heartBubbleTimer=-1,slipper=null;
- const PAUSE_BUTTON={x:22,y:18,w:126,h:44};
- const FULLSCREEN_BUTTON={x:166,y:18,w:164,h:44};
+ const CONTROL_SIZE=62,CONTROL_GAP=10,CONTROL_MARGIN=12;
+ const PAUSE_BUTTON={x:W-CONTROL_MARGIN-CONTROL_SIZE-CONTROL_GAP-CONTROL_SIZE,y:H-CONTROL_MARGIN-CONTROL_SIZE,w:CONTROL_SIZE,h:CONTROL_SIZE};
+ const FULLSCREEN_BUTTON={x:W-CONTROL_MARGIN-CONTROL_SIZE,y:H-CONTROL_MARGIN-CONTROL_SIZE,w:CONTROL_SIZE,h:CONTROL_SIZE};
  let audioCtx=null,audioBus=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function initAudio(){
@@ -429,39 +430,51 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  }
  function drawPauseControl(){
   ctx.save();
-  rounded(PAUSE_BUTTON.x,PAUSE_BUTTON.y,PAUSE_BUTTON.w,PAUSE_BUTTON.h,13,"#fffdf7","#31533f");
-  ctx.fillStyle="#31533f";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.font="900 16px system-ui,sans-serif";
-  ctx.fillText(state==="paused"?"▶  RESUME":"Ⅱ  PAUSE",PAUSE_BUTTON.x+PAUSE_BUTTON.w/2,PAUSE_BUTTON.y+PAUSE_BUTTON.h/2+1);
+  rounded(PAUSE_BUTTON.x,PAUSE_BUTTON.y,PAUSE_BUTTON.w,PAUSE_BUTTON.h,15,"rgba(255,253,247,.96)","#31533f");
+  ctx.fillStyle="#31533f";
+  const cx=PAUSE_BUTTON.x+PAUSE_BUTTON.w/2,cy=PAUSE_BUTTON.y+PAUSE_BUTTON.h/2;
+  if(state==="paused"){
+   ctx.beginPath();ctx.moveTo(cx-8,cy-13);ctx.lineTo(cx+13,cy);ctx.lineTo(cx-8,cy+13);ctx.closePath();ctx.fill();
+  }else{
+   ctx.fillRect(cx-11,cy-14,7,28);ctx.fillRect(cx+4,cy-14,7,28);
+  }
   ctx.restore();
  }
  function drawFullscreenControl(){
   ctx.save();
-  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  rounded(FULLSCREEN_BUTTON.x,FULLSCREEN_BUTTON.y,FULLSCREEN_BUTTON.w,FULLSCREEN_BUTTON.h,13,"#fffdf7","#31533f");
-  ctx.fillStyle="#31533f";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.font="900 15px system-ui,sans-serif";
-  ctx.fillText(active?"↙  EXIT FULL":"⛶  FULLSCREEN",FULLSCREEN_BUTTON.x+FULLSCREEN_BUTTON.w/2,FULLSCREEN_BUTTON.y+FULLSCREEN_BUTTON.h/2+1);
-  if(fullscreenHintTimer>0)drawSpeechBubble(340,105,"Rotate phone to landscape",.98);
+  rounded(FULLSCREEN_BUTTON.x,FULLSCREEN_BUTTON.y,FULLSCREEN_BUTTON.w,FULLSCREEN_BUTTON.h,15,"rgba(255,253,247,.96)","#31533f");
+  ctx.strokeStyle="#31533f";ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";
+  const x=FULLSCREEN_BUTTON.x,y=FULLSCREEN_BUTTON.y,w=FULLSCREEN_BUTTON.w,h=FULLSCREEN_BUTTON.h,m=18,k=12;
+  ctx.beginPath();
+  ctx.moveTo(x+m+k,y+m);ctx.lineTo(x+m,y+m);ctx.lineTo(x+m,y+m+k);
+  ctx.moveTo(x+w-m-k,y+m);ctx.lineTo(x+w-m,y+m);ctx.lineTo(x+w-m,y+m+k);
+  ctx.moveTo(x+m,y+h-m-k);ctx.lineTo(x+m,y+h-m);ctx.lineTo(x+m+k,y+h-m);
+  ctx.moveTo(x+w-m,y+h-m-k);ctx.lineTo(x+w-m,y+h-m);ctx.lineTo(x+w-m-k,y+h-m);
+  ctx.stroke();
   ctx.restore();
  }
- async function toggleFullscreen(){
+ function toggleFullscreen(){
+  try{
+   if(window.parent&&window.parent!==window&&typeof window.parent.toggleGameFullscreen==="function"){
+    window.parent.toggleGameFullscreen();
+    return;
+   }
+  }catch(_){}
   const active=document.fullscreenElement||document.webkitFullscreenElement;
   if(active){
    const exit=document.exitFullscreen||document.webkitExitFullscreen;
-   if(exit){try{await exit.call(document)}catch(_){fullscreenHintTimer=2.7}}
+   if(exit){try{const p=exit.call(document);if(p&&p.catch)p.catch(()=>{})}catch(_){}}
    return;
   }
-  let target=document.documentElement;
-  let request=target.requestFullscreen||target.webkitRequestFullscreen;
-  if(!request){target=canvas;request=target.requestFullscreen||target.webkitRequestFullscreen}
-  if(!request){fullscreenHintTimer=3.2;return}
-  try{
-   const result=request.call(target);
-   if(result&&typeof result.then==="function")await result;
-   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape");}
-   catch(_){fullscreenHintTimer=2.7}
-  }catch(_){fullscreenHintTimer=3.2}
+  const target=document.documentElement;
+  const request=target.requestFullscreen||target.webkitRequestFullscreen;
+  if(request){
+   try{
+    const p=request.call(target);
+    if(p&&p.catch)p.catch(()=>{fullscreenHintTimer=2.7});
+    try{if(screen.orientation&&screen.orientation.lock){const lock=screen.orientation.lock("landscape");if(lock&&lock.catch)lock.catch(()=>{})}}catch(_){}
+   }catch(_){fullscreenHintTimer=2.7}
+  }else fullscreenHintTimer=2.7;
  }
  function drawShopStop(){
   drawBackground();
