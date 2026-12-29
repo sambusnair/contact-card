@@ -22,7 +22,8 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  let score=0,topScore=0;
  try{topScore=Number(localStorage.getItem("keralaGetawayTopScore")||0)||0}catch(_){}
  let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
- let nextDrinkScore=500,drinkBoostTimer=0,crashTimer=0,glassBits=[];
+ let nextDrinkScore=300,drinkBoostTimer=0,crashTimer=0,glassBits=[];
+ let footstepTimer=0;
  let audioCtx=null,audioBus=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function initAudio(){
@@ -62,6 +63,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function sfxDrink(){tone(410,250,.12,"sine",.10);tone(270,190,.17,"triangle",.10,.10);tone(650,880,.10,"sine",.055,.29)}
  function sfxCrash(){noiseBurst(.28,.22,2600);tone(190,48,.32,"sawtooth",.12);tone(1450,520,.20,"triangle",.08,.06);tone(2100,850,.16,"sine",.055,.10)}
  function sfxSiren(){tone(620,920,.22,"square",.045);tone(920,620,.22,"square",.045,.24);tone(620,920,.22,"square",.045,.48);tone(920,620,.22,"square",.045,.72)}
+ function sfxFootstep(){noiseBurst(.045,.035,520);tone(105,68,.055,"triangle",.035)}
+ function sfxWhoosh(){noiseBurst(.13,.055,1250);tone(420,170,.13,"sine",.045)}
+ function sfxDodge(){tone(520,780,.08,"triangle",.055);tone(780,1040,.10,"sine",.045,.075)}
+ function sfxCane(){noiseBurst(.16,.085,950);tone(240,95,.12,"triangle",.065)}
+ function sfxShout(){tone(540,760,.075,"square",.045);tone(760,620,.09,"triangle",.035,.07)}
+ function sfxDebt(){tone(880,660,.09,"square",.055);tone(660,440,.13,"square",.045,.09);tone(440,280,.15,"triangle",.045,.22)}
  function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
  function palm(x,y,s=1){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -129,7 +136,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.fillStyle="#d6bb7c";ctx.fillRect(-3,-80,6,28);
   // head
   ctx.fillStyle="#986344";ctx.beginPath();ctx.arc(0,-96,14,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#26241e";ctx.beginPath();ctx.arc(-1,-103,14,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#171916";ctx.beginPath();
+  ctx.moveTo(-14,-99);ctx.lineTo(-16,-111);ctx.lineTo(-9,-106);ctx.lineTo(-6,-119);
+  ctx.lineTo(0,-107);ctx.lineTo(6,-118);ctx.lineTo(8,-105);ctx.lineTo(15,-112);
+  ctx.lineTo(13,-98);ctx.quadraticCurveTo(0,-108,-14,-99);ctx.closePath();ctx.fill();
   // Amber bottle: held while running or sipping, gone after a crash.
   if(pose!=="fall"){
    const drinking=pose==="drink"||pose==="boostdrink"||(Math.sin(t*1.7)>.78);
@@ -253,10 +263,17 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   else if(o.type==="father")drawFather(o);
   else if(o.type==="collector")drawDebtCollector(o);
   else drawCrate(o);
-  const nearPlayer=o.x<PLAYER_X+165&&o.x+o.w>PLAYER_X-45;
-  if(nearPlayer&&o.type==="father")drawSpeechBubble(o.x+o.w/2-75,GROUND-184,"deyyy",.98);
+  const nearPlayer=o.x<PLAYER_X+190&&o.x+o.w>PLAYER_X-55;
+  const isShouting=nearPlayer&&(o.type==="father"||o.type==="police"||o.type==="jeep");
+  if(isShouting){
+   drawSpeechBubble(o.x+o.w/2-75,GROUND-184,o.message||"Stop!",.98);
+   if(!o.dialoguePlayed){o.dialoguePlayed=true;sfxShout();}
+  }
   const crossing=o.type==="collector"&&playerY>38&&o.x<PLAYER_X+55&&o.x+o.w>PLAYER_X-30;
-  if(crossing)drawSpeechBubble(o.x+o.w/2-75,GROUND-184,"sir EMI",.98);
+  if(crossing){
+   drawSpeechBubble(o.x+o.w/2-75,GROUND-184,o.message||"Sir EMI",.98);
+   if(!o.dialoguePlayed){o.dialoguePlayed=true;sfxDebt();}
+  }
  }
  function updateGlass(dt){
   glassBits.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=520*dt;b.rotation+=b.spin*dt;b.life-=dt*.9});
@@ -354,22 +371,30 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function addObstacle(x,groupSize){
   const type=chooseObstacleType(groupSize);
   const dims={jeep:[150,82],crate:[44,43],police:[42,76],father:[58,92],collector:[56,88]}[type];
-  obstacles.push({type,x,w:dims[0],h:dims[1]});
+  const lines={
+   father:["Deey","Catch him beti","Jesus"],
+   collector:["Sir EMI","Home loan","bounced cheque"],
+   police:["Stop!","Pull over!","Hands up!"],
+   jeep:["Stop!","Pull over!","Move aside!"]
+  };
+  const choices=lines[type];
+  const message=choices?choices[Math.floor(Math.random()*choices.length)]:null;
+  obstacles.push({type,x,w:dims[0],h:dims[1],message,dialoguePlayed:false,approachPlayed:false,clearPlayed:false,canePlayed:false});
   return dims[0];
  }
  function spawnWave(){
-  const difficulty=clamp(elapsed/65,0,1),roll=Math.random();
-  const tripleChance=elapsed<18?0:.04+.22*difficulty;
-  const doubleChance=elapsed<7?0:.12+.38*difficulty;
+  const progress=clamp((score-300)/1200,0,1),roll=Math.random();
+  const tripleChance=score<900?0:.03+.20*progress;
+  const doubleChance=score<300?0:.10+.34*progress;
   const count=roll<tripleChance?3:(roll<tripleChance+doubleChance?2:1);
   let x=W+35;
   for(let i=0;i<count;i++){
    const width=addObstacle(x,count);
-   if(i<count-1)x+=width+88+Math.random()*58;
+   if(i<count-1)x+=width+100+Math.random()*70;
   }
-  const minGap=Math.max(.48,1.15-difficulty*.48);
-  const maxGap=Math.max(minGap+.3,2.55-difficulty*.68);
-  spawn=minGap+Math.random()*(maxGap-minGap);
+  const minGap=2.15-progress*1.35;
+  const maxGap=3.65-progress*1.85;
+  spawn=minGap+Math.random()*Math.max(.25,maxGap-minGap);
  }
  function update(dt){
   elapsed+=dt;score+=dt*10;
@@ -377,12 +402,14 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
    drinkBoostTimer=1.45;
    sfxDrink();
    speed=Math.min(900,speed+68);
-   nextDrinkScore+=500;
+   nextDrinkScore+=300;
   }
   if(drinkBoostTimer>0)drinkBoostTimer=Math.max(0,drinkBoostTimer-dt);
   if(score>topScore){topScore=score;try{localStorage.setItem("keralaGetawayTopScore",String(Math.floor(topScore)))}catch(_){}}
   world+=speed*dt;
   speed=Math.min(900,speed+dt*5);
+  footstepTimer-=dt;
+  if(footstepTimer<=0){sfxFootstep();footstepTimer=Math.max(.19,.34-(speed-390)/1600);}
   if(playerY>0||vy>0){
    // Upward velocity is positive; gravity steadily reduces it until the player lands.
    const holding=jumpHeld&&holdTime<.16&&vy>0;
@@ -395,6 +422,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   spawn-=dt;if(spawn<=0)spawnWave();
   obstacles.forEach(o=>{
    o.x-=speed*dt;
+   if(!o.approachPlayed&&o.x<PLAYER_X+300){o.approachPlayed=true;sfxWhoosh();}
+   if(!o.clearPlayed&&o.x+o.w<PLAYER_X-22){o.clearPlayed=true;sfxDodge();}
+   if(o.type==="father"&&playerY>8&&o.x<PLAYER_X+175&&o.x+o.w>PLAYER_X-90&&!o.canePlayed){o.canePlayed=true;sfxCane();}
+   if(playerY<=4)o.canePlayed=false;
    if(o.type==="jeep"&&!o.sirenPlayed&&o.x<690){o.sirenPlayed=true;sfxSiren()}
   });
   obstacles=obstacles.filter(o=>o.x+o.w>-30);
@@ -431,7 +462,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   jumpHeld=false;holdTime=0;jumpsUsed=0;glassBits=[];last=0;
  }
  function begin(){
-  state="running";playerY=0;vy=0;obstacles=[];spawn=1.25;speed=390;world=0;elapsed=0;last=0;
+  state="running";playerY=0;vy=0;obstacles=[];spawn=3.0;speed=390;world=0;elapsed=0;last=0;footstepTimer=.25;
   jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=500;drinkBoostTimer=0;crashTimer=0;glassBits=[];
  }
  function endRun(){
