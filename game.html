@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  let score=0,topScore=0;
  try{topScore=Number(localStorage.getItem("keralaGetawayTopScore")||0)||0}catch(_){}
  let jumpHeld=false,holdTime=0,jumpsUsed=0,restartIn=0;
- let nextDrinkScore=300,drinkBoostTimer=0,crashTimer=0,glassBits=[];
+ let nextDrinkScore=300,drinkBoostTimer=0,crashTimer=0,glassBits=[],toddyShopX=-999;
  let footstepTimer=0;
  let audioCtx=null,audioBus=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -79,6 +79,29 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.restore();
  }
  function cloud(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#fffdf7";ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.arc(22,-8,23,0,Math.PI*2);ctx.arc(47,0,17,0,Math.PI*2);ctx.fill();ctx.restore()}
+ function drawToddyShop(){
+  if(toddyShopX<-240||toddyShopX>W+40)return;
+  const x=toddyShopX,y=GROUND-8;
+  ctx.save();ctx.translate(x,y);
+  // A small Kerala roadside chayakada: tiled sloping roof, shaded counter and open frontage.
+  ctx.fillStyle="#d8c49a";ctx.fillRect(12,-73,174,72);
+  ctx.fillStyle="#4d7558";ctx.fillRect(18,-67,162,64);
+  ctx.fillStyle="#f0dfb8";ctx.fillRect(24,-55,150,48);
+  ctx.fillStyle="#9b5c3d";ctx.beginPath();ctx.moveTo(0,-72);ctx.lineTo(96,-119);ctx.lineTo(198,-72);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#6c3d2d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(7,-73);ctx.lineTo(96,-112);ctx.lineTo(191,-73);ctx.stroke();
+  // Roof tile bands.
+  ctx.strokeStyle="#c7865b";ctx.lineWidth=2;
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(28+i*16,-83-i*5);ctx.lineTo(92+i*4,-111+i*1.5);ctx.stroke()}
+  // Painted shop board.
+  rounded(48,-101,99,25,3,"#f4e4b8","#69452e");
+  ctx.fillStyle="#31533f";ctx.font="900 13px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("TODDY SHOP",97,-88);
+  // Open serving counter, glass jars, tea kettle and stools.
+  ctx.fillStyle="#754b31";ctx.fillRect(28,-29,140,8);ctx.fillStyle="#c89b5b";ctx.fillRect(28,-21,140,5);
+  for(let i=0;i<3;i++){rounded(42+i*35,-48,17,18,3,"#e5d6ae","#8a6845");ctx.fillStyle="#b67b42";ctx.fillRect(45+i*35,-40,11,7)}
+  ctx.fillStyle="#c7c9c3";ctx.beginPath();ctx.ellipse(145,-39,10,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#777c78";ctx.fillRect(137,-42,15,4);
+  ctx.fillStyle="#68482f";ctx.fillRect(53,-3,7,13);ctx.fillRect(135,-3,7,13);
+  ctx.restore();
+ }
  function drawBackground(){
   const sky=ctx.createLinearGradient(0,0,0,GROUND);sky.addColorStop(0,"#f6edd8");sky.addColorStop(1,"#fffaf0");ctx.fillStyle=sky;ctx.fillRect(0,0,W,GROUND);
   ctx.fillStyle="#e8d39b";ctx.beginPath();ctx.arc(790,75,34,0,Math.PI*2);ctx.fill();
@@ -94,6 +117,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   }
   for(let i=0;i<6;i++){let x=((i*205-world*.48)%1250+1250)%1250-80;palm(x,GROUND-4,.68+(i%2)*.13)}
   ctx.fillStyle="#86a66a";ctx.fillRect(0,GROUND-8,W,8);
+  drawToddyShop();
   ctx.fillStyle="#b8a579";ctx.fillRect(0,GROUND,W,H-GROUND);
   ctx.fillStyle="#eee3cb";ctx.fillRect(0,GROUND+10,W,H-GROUND-10);
   ctx.fillStyle="#d5c8a8";for(let i=0;i<14;i++){let x=((i*100-world*1.15)%1100+1100)%1100-80;ctx.fillRect(x,GROUND+48,48,5)}
@@ -400,6 +424,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   elapsed+=dt;score+=dt*10;
   if(score>=nextDrinkScore){
    drinkBoostTimer=1.45;
+   toddyShopX=W-145;
    sfxDrink();
    speed=Math.min(900,speed+68);
    nextDrinkScore+=300;
@@ -407,6 +432,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(drinkBoostTimer>0)drinkBoostTimer=Math.max(0,drinkBoostTimer-dt);
   if(score>topScore){topScore=score;try{localStorage.setItem("keralaGetawayTopScore",String(Math.floor(topScore)))}catch(_){}}
   world+=speed*dt;
+  if(toddyShopX>-999)toddyShopX-=speed*dt;
   speed=Math.min(900,speed+dt*5);
   footstepTimer-=dt;
   if(footstepTimer<=0){sfxFootstep();footstepTimer=Math.max(.19,.34-(speed-390)/1600);}
@@ -463,7 +489,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  }
  function begin(){
   state="running";playerY=0;vy=0;obstacles=[];spawn=3.0;speed=390;world=0;elapsed=0;last=0;footstepTimer=.25;
-  jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=300;drinkBoostTimer=0;crashTimer=0;glassBits=[];
+  jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=300;drinkBoostTimer=0;crashTimer=0;glassBits=[];toddyShopX=-999;
  }
  function endRun(){
   if(state!=="running")return;
