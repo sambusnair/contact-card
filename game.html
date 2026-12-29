@@ -27,6 +27,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  let footstepTimer=0;
  let distanceMeters=0,nextGirlMeter=400,girlX=-999,girlActive=false,girlReactionPlayed=false,vaayinottamTimer=0;
  let shopTimer=0,shopStartSpeed=390,fullscreenHintTimer=0;
+ let heartBubbleTimer=-1,slipper=null;
  const PAUSE_BUTTON={x:22,y:18,w:126,h:44};
  const FULLSCREEN_BUTTON={x:166,y:18,w:164,h:44};
  let audioCtx=null,audioBus=null;
@@ -177,28 +178,60 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   ctx.restore();
  }
  function drawKeralaWoman(t,x){
-  // An adult woman in an elegant Kerala kasavu saree, walking confidently by the roadside.
+  // A clearly separate adult roadside passerby, drawn smaller and behind the action.
   const step=Math.sin(t*7.5)*3;
-  ctx.save();ctx.translate(x,GROUND);
-  ctx.strokeStyle="#76543a";ctx.lineWidth=7;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(-6,-18);ctx.lineTo(-9,-3+step);ctx.moveTo(9,-18);ctx.lineTo(13,-3-step);ctx.stroke();
-  // Cream kasavu saree with a deep maroon blouse and gold edging.
-  ctx.fillStyle="#f4e8c9";ctx.beginPath();ctx.moveTo(-17,-67);ctx.quadraticCurveTo(-27,-42,-18,-7);ctx.lineTo(20,-7);ctx.quadraticCurveTo(24,-43,14,-67);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#c49a4d";ctx.fillRect(-18,-16,38,4);ctx.fillRect(-18,-10,38,2);
-  ctx.fillStyle="#713d48";ctx.beginPath();ctx.moveTo(-18,-68);ctx.lineTo(17,-68);ctx.lineTo(19,-48);ctx.lineTo(-18,-47);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#f4e8c9";ctx.beginPath();ctx.moveTo(10,-68);ctx.lineTo(20,-61);ctx.lineTo(-8,-18);ctx.lineTo(-15,-24);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#c49a4d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(10,-67);ctx.lineTo(-14,-25);ctx.stroke();
-  // Face, long dark hair, jasmine flowers and traditional gold jewellery.
-  ctx.fillStyle="#a87555";ctx.beginPath();ctx.arc(0,-84,12,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#211d1a";ctx.beginPath();ctx.arc(-1,-91,13,Math.PI,Math.PI*2);ctx.fill();ctx.arc(-12,-78,6,0,Math.PI*2);ctx.fill();ctx.arc(12,-78,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#fffaf0";for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-9+i*4,-100-(i%2)*2,2.5,0,Math.PI*2);ctx.fill()}
-  ctx.fillStyle="#b54243";ctx.beginPath();ctx.arc(0,-84,1.8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#2c211d";ctx.beginPath();ctx.arc(-4,-85,1.2,0,Math.PI*2);ctx.arc(4,-85,1.2,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#c49a4d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-72,8,.2,Math.PI-.2);ctx.stroke();
-  ctx.fillStyle="#d5ad60";ctx.beginPath();ctx.arc(-12,-79,2.2,0,Math.PI*2);ctx.arc(12,-79,2.2,0,Math.PI*2);ctx.fill();
-  // A small handbag completes the everyday Kerala-town look.
-  ctx.strokeStyle="#594033";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(14,-57);ctx.lineTo(22,-42);ctx.stroke();
-  rounded(17,-44,13,15,3,"#8a5740","#5e392e");
+  ctx.save();ctx.translate(x,GROUND-10);ctx.scale(.76,.76);
+  // Dark jeans and casual shoes.
+  ctx.fillStyle="#263b56";ctx.beginPath();
+  ctx.moveTo(-14,-43);ctx.lineTo(-2,-43);ctx.lineTo(-4,-10+step);ctx.lineTo(-13,-3+step);
+  ctx.lineTo(-18,-4+step);ctx.lineTo(-13,-12);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(2,-43);ctx.lineTo(14,-43);ctx.lineTo(17,-12);ctx.lineTo(22,-4-step);
+  ctx.lineTo(16,-2-step);ctx.lineTo(11,-10);ctx.closePath();ctx.fill();
+  rounded(-19,-5,10,5,2,"#322b28");rounded(14,-5,10,5,2,"#322b28");
+  // Casual coral top with sleeves and a soft neckline.
+  ctx.fillStyle="#e27676";ctx.beginPath();ctx.moveTo(-14,-76);ctx.lineTo(14,-76);ctx.lineTo(18,-46);
+  ctx.quadraticCurveTo(0,-39,-18,-46);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#f3b1a8";ctx.fillRect(-17,-72,7,16);ctx.fillRect(10,-72,7,16);
+  ctx.strokeStyle="#f6d3c6";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-74,7,.15,Math.PI-.15);ctx.stroke();
+  // Relaxed arms, warm smile, expressive eyes and long dark hair.
+  ctx.strokeStyle="#a87555";ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-13,-65);ctx.lineTo(-20,-43+step);ctx.moveTo(13,-65);ctx.lineTo(21,-46-step);ctx.stroke();
+  ctx.fillStyle="#b98160";ctx.beginPath();ctx.arc(0,-91,13,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#211d1a";ctx.beginPath();ctx.arc(0,-98,14,Math.PI,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-13,-99);ctx.quadraticCurveTo(-22,-74,-12,-70);ctx.lineTo(-8,-79);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(13,-99);ctx.quadraticCurveTo(22,-76,12,-69);ctx.lineTo(8,-80);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff0dc";ctx.beginPath();ctx.ellipse(-5,-91,2.5,1.8,0,0,Math.PI*2);ctx.ellipse(5,-91,2.5,1.8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#2c211d";ctx.beginPath();ctx.arc(-5,-91,1.2,0,Math.PI*2);ctx.arc(5,-91,1.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#704638";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-85,4,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle="#d2a85e";ctx.beginPath();ctx.arc(-13,-84,2,0,Math.PI*2);ctx.arc(13,-84,2,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ function drawHeartBubble(){
+  if(heartBubbleTimer<0||heartBubbleTimer>2.9)return;
+  const p=clamp(heartBubbleTimer/2.9,0,1);
+  const x=PLAYER_X+42+Math.sin(p*5)*9;
+  const y=GROUND-150-p*235;
+  const alpha=p>.84?(1-p)/.16:1;
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.shadowColor="#432b2b30";ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+  rounded(x-25,y-22,50,42,15,"#fffdf7","#d77b83");
+  ctx.shadowColor="transparent";
+  ctx.fillStyle="#fffdf7";ctx.strokeStyle="#d77b83";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x-9,y+17);ctx.lineTo(x-18,y+29);ctx.lineTo(x+1,y+19);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#e34f68";ctx.beginPath();
+  ctx.moveTo(x,y+9);ctx.bezierCurveTo(x-24,y-3,x-15,y-18,x,y-8);
+  ctx.bezierCurveTo(x+15,y-18,x+24,y-3,x,y+9);ctx.fill();
+  ctx.restore();
+ }
+ function drawSlipper(s){
+  if(!s)return;
+  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rotation);
+  ctx.fillStyle="#70452f";ctx.strokeStyle="#432d22";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-18,-5);ctx.quadraticCurveTo(-21,-13,-7,-12);
+  ctx.quadraticCurveTo(15,-12,19,-3);ctx.quadraticCurveTo(21,7,5,10);
+  ctx.quadraticCurveTo(-13,11,-18,3);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle="#e0c59b";ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-5,5);ctx.quadraticCurveTo(-3,-8,2,-8);ctx.quadraticCurveTo(6,-7,8,5);ctx.stroke();
   ctx.restore();
  }
  function drawPlayer(t,x=PLAYER_X,pose="run"){
@@ -468,9 +501,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
  function drawScene(t,pose="run"){
   drawBackground();
   drawWife(t);
+  // The woman is scenery only: she is never added to obstacle or collision lists.
   if(girlActive)drawKeralaWoman(t,girlX);
   obstacles.forEach(drawObstacle);
+  drawSlipper(slipper);
   drawPlayer(t,PLAYER_X,pose);
+  drawHeartBubble();
   if(vaayinottamTimer>0)drawSpeechBubble(18,GROUND-184,"Vaayinottam!",clamp(vaayinottamTimer/.28,0,1));
   if(pose==="fall")drawSpeechBubble(PLAYER_X-110,GROUND-185,"Ente kuppi pottiye",clamp(1-crashTimer*.22,.65,1));
   drawGlassBits();
@@ -588,11 +624,22 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   if(girlActive){
    girlX-=speed*dt;
    if(!girlReactionPlayed&&girlX<PLAYER_X+185&&girlX>PLAYER_X-120){
-    girlReactionPlayed=true;vaayinottamTimer=2.1;sfxWhistle();
+    girlReactionPlayed=true;vaayinottamTimer=2.1;heartBubbleTimer=0;sfxWhistle();
+    // Jesse only throws occasionally, and only in response to this passing-girl moment.
+    if(distanceMeters>=200&&!slipper&&Math.random()<.42){
+     slipper={x:112,y:GROUND-55,vx:430,vy:-36,rotation:-.18,spin:5.5};
+     sfxWhoosh();
+    }
    }
    if(girlX<-130)girlActive=false;
   }
   if(vaayinottamTimer>0)vaayinottamTimer=Math.max(0,vaayinottamTimer-dt);
+  if(heartBubbleTimer>=0){heartBubbleTimer+=dt;if(heartBubbleTimer>2.9)heartBubbleTimer=-1;}
+  if(slipper){
+   slipper.x+=slipper.vx*dt;slipper.y+=slipper.vy*dt;
+   slipper.vy+=290*dt;slipper.rotation+=slipper.spin*dt;
+   if(slipper.x>W+40)slipper=null;
+  }
   if(toddyShopX>-999)toddyShopX-=speed*dt;
   speed=Math.min(900,speed+dt*5);
   footstepTimer-=dt;
@@ -625,6 +672,10 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
    else if(o.type==="father")obstacle={x:o.x+1,y:GROUND-88,w:56,h:85};
    else obstacle={x:o.x+2,y:GROUND-84,w:52,h:81};
    if(rectsHit(player,obstacle)){endRun();break}
+  }
+  // Only Jesse's thrown slipper is a moving hazard; the woman remains scenery.
+  if(state==="running"&&slipper&&rectsHit(player,{x:slipper.x-17,y:slipper.y-8,w:34,h:16})){
+   slipper=null;endRun();
   }
  }
  function loop(ts){
@@ -661,10 +712,11 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:no
   jumpHeld=false;holdTime=0;jumpsUsed=0;restartIn=0;score=0;nextDrinkScore=300;drinkBoostTimer=0;crashTimer=0;glassBits=[];toddyShopX=-999;
   distanceMeters=0;nextGirlMeter=400;girlX=-999;girlActive=false;girlReactionPlayed=false;vaayinottamTimer=0;
   shopTimer=0;shopStartSpeed=390;fullscreenHintTimer=0;
+  heartBubbleTimer=-1;slipper=null;
  }
  function endRun(){
   if(state!=="running")return;
-  state="crash";crashTimer=1.05;jumpHeld=false;holdTime=0;playerY=0;vy=0;glassBits=[];sfxCrash();
+  state="crash";crashTimer=1.05;jumpHeld=false;holdTime=0;playerY=0;vy=0;glassBits=[];slipper=null;heartBubbleTimer=-1;sfxCrash();
   const ox=PLAYER_X+31,oy=GROUND-82-playerY+20;
   for(let i=0;i<16;i++){
    const angle=(Math.PI*2*i/16)+Math.random()*.25,velocity=90+Math.random()*210;
