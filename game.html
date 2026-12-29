@@ -757,7 +757,20 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   }
   const touch=e.changedTouches&&e.changedTouches.length?e.changedTouches[0]:(e.touches&&e.touches.length?e.touches[0]:e);
   const rect=canvas.getBoundingClientRect();
-  const px=(touch.clientX-rect.left)*(W/rect.width),py=(touch.clientY-rect.top)*(H/rect.height);
+  const sx=touch.clientX-rect.left,sy=touch.clientY-rect.top;
+  let px=(sx/rect.width)*W,py=(sy/rect.height)*H;
+  // In portrait fullscreen the parent page rotates the iframe 90 degrees.
+  // Invert that rotation so the bottom-right controls remain tappable.
+  try{
+   const pd=window.parent.document;
+   const fullscreen=pd.body.classList.contains("game-fallback-fullscreen")||
+    pd.fullscreenElement?.id==="game-stage"||pd.webkitFullscreenElement?.id==="game-stage";
+   const portrait=window.parent.matchMedia("(orientation: portrait)").matches;
+   if(fullscreen&&portrait){
+    px=(sy/rect.height)*W;
+    py=((rect.width-sx)/rect.width)*H;
+   }
+  }catch(_){}
   if(px>=FULLSCREEN_BUTTON.x&&px<=FULLSCREEN_BUTTON.x+FULLSCREEN_BUTTON.w&&py>=FULLSCREEN_BUTTON.y&&py<=FULLSCREEN_BUTTON.y+FULLSCREEN_BUTTON.h){
    toggleFullscreen();jumpUp();return;
   }
