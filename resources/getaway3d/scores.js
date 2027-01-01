@@ -26,124 +26,211 @@
       clearTimeout(timeout);
     }
   }
-  let run = null,
-    device;
-  function getDevice() {
-    if (!device) {
-      device = crypto.randomUUID();
-      try {
-        device = localStorage.getItem("kg3Device") || device;
-        localStorage.setItem("kg3Device", device);
-      } catch {}
-    }
-    return device;
-  }
-  const ride = () => $("ride").getAttribute("aria-pressed")==="true";
-  async function refresh() {
-    if ($("refresh").disabled) return;
-    $("refresh").disabled = true;
-    updated.textContent = "Loading scores…";
+  const posting = $("posting"),
+    home = $("top3"),
+    post = $("postScore");
+  const riding = () => $("ride").getAttribute("aria-pressed") === "true";
+  const key = (mode) => "kg3.pending." + mode;
+  const pending = new Map();
+  let active,
+    shown,
+    device,
+    version = 0;
+  const save = (k, v) => {
     try {
-      const rows = await call("top",{p_ride:ride()});
-      $("scores").replaceChildren(
-        ...rows.map(({ nickname, score }, i) => {
-          const li = document.createElement("li"),
-            name = document.createElement("span"),
-            points = document.createElement("b");
-          name.textContent = nickname;
-          points.textContent = score.toLocaleString();
-          li.append(String(i + 1).padStart(2, "0"), name, points);
-          return li;
-        }),
-      );
-      updated.textContent = rows.length
-        ? "Updated " + new Date().toLocaleTimeString()
-        : "No scores yet. Be the first!";
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {}
+  };
+  const read = (k) => {
+    try {
+      return JSON.parse(localStorage.getItem(k));
     } catch {
-      updated.textContent = "Couldn’t refresh. You can still play offline.";
+      return null;
+    }
+  };
+  for (const mode of [true, false]) {
+    const saved = read(key(mode));
+    if (saved?.ticket && saved.points > 0 && Date.now() - saved.time < 7200000)
+      pending.set(mode, saved);
+  }
+  function remember(r) {
+    if (!r.ticket || !r.points || r.done || Date.now() - r.time >= 7200000)
+      return;
+    const old = pending.get(r.mode);
+    if (!old || old.points <= r.points || Date.now() - old.time >= 7200000) {
+      pending.set(r.mode, r);
+      save(key(r.mode), {
+        ticket: r.ticket,
+        points: r.points,
+        mode: r.mode,
+        time: r.time,
+      });
+    }
+  }
+  async function connect(r) {
+    if (r.loading) return;
+    r.loading = true;
+    display();
+    try {
+      if (!device) {
+        try {
+          device = localStorage.getItem("kg3Device");
+        } catch {}
+        if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(device)) {
+          device = crypto.randomUUID();
+          try {
+            localStorage.setItem("kg3Device", device);
+          } catch {}
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        try {
+          r.ticket = await call("start", { p_device: device, p_ride: r.mode });
+        } catch {}
+        if (r.ticket) break;
+        if (!i) await new Promise((resolve) => setTimeout(resolve, 2150));
+      }
+      remember(r);
     } finally {
-      $("refresh").disabled = false;
+      r.loading = false;
+      display();
     }
   }
   function display() {
-    const ready = run?.ticket && run.points && !run.done;
-    form.hidden = $("terms").hidden = !ready;
-    $("postScore").disabled = !!run?.busy;
-    msg.textContent = run?.points
-      ? "Your run · " + run.points + " pts  " + (run.notice || "")
-      : "Best posted score per browser. Earlier scores win ties.";
+    const r = shown;
+    if (!r) {
+      msg.textContent =
+        "Finish a chase to post your score. Each browser keeps its highest posted score.";
+      form.hidden = $("terms").hidden = true;
+      return;
+    }
+    form.hidden = $("terms").hidden = !!r.done;
+    nickname.required = !!r.ticket;
+    post.disabled = !!(r.busy || r.loading);
+    post.textContent = r.busy
+      ? "Posting…"
+      : r.loading
+        ? "Connecting…"
+        : r.ticket
+          ? "Post score"
+          : "Reconnect";
+    msg.textContent =
+      r.points.toLocaleString() +
+      " pts · " +
+      (r.notice ||
+        (r.ticket
+          ? "Post to the global Top 10"
+          : r.loading
+            ? "Connecting to Top 10…"
+            : "Offline. Reconnect to post."));
   }
-  $("top3").onclick = trigger.onclick = () => {
-    $("ranksTitle").textContent=(ride()?"Scooter":"On foot")+" · Global Top 10";
+  async function refresh() {
+    const id = ++version;
+    $("scores").replaceChildren();
+    updated.textContent = "Loading scores…";
+    try {
+      const rows = await call("top", { p_ride: riding() });
+      if (id !== version) return;
+      for (const [i, row] of rows.entries()) {
+        const li = document.createElement("li"),
+          name = document.createElement("span"),
+          points = document.createElement("b");
+        name.textContent = row.nickname;
+        points.textContent = row.score.toLocaleString();
+        li.append(String(i + 1).padStart(2, "0"), name, points);
+        $("scores").append(li);
+      }
+      updated.textContent = rows.length
+        ? "Best score per browser"
+        : "No scores yet. Be the first!";
+    } catch {
+      if (id === version)
+        updated.textContent = "Couldn’t load scores. Tap Refresh.";
+    }
+  }
+  function open() {
+    shown = active?.points ? active : pending.get(riding());
+    $("ranksTitle").textContent =
+      (riding() ? "Scooter" : "On foot") + " · Global Top 10";
+    $("scores").before(posting);
     display();
     panel.showModal();
     refresh();
-  };
+  }
+  home.onclick = trigger.onclick = open;
   $("backGame").onclick = () => panel.close();
-  panel.onclose = () => trigger.blur();
+  panel.onclose = () => {
+    if (active?.points) trigger.before(posting);
+  };
   $("refresh").onclick = refresh;
+  nickname.onkeydown = (e) => e.stopPropagation();
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const current = run,
+    const r = shown,
       name = nickname.value.trim();
-    if (!current?.ticket || !current.points || current.busy || current.done)
-      return;
-    if (!/^[A-Za-z0-9][A-Za-z0-9_ -]{0,15}$/.test(name)) {
-      nickname.focus();
-      msg.textContent = "Check the nickname rules below.";
+    if (!r || r.busy || r.done || r.loading) return;
+    if (!r.ticket) {
+      r.notice = "";
+      connect(r);
       return;
     }
-    current.busy = true;
-    current.notice = "Posting…";
+    if (!/^[A-Za-z0-9][A-Za-z0-9_ -]{0,15}$/.test(name)) {
+      r.notice = "Check the nickname rules below.";
+      display();
+      nickname.focus();
+      return;
+    }
+    r.busy = true;
+    r.notice = "Posting…";
     display();
     try {
       const accepted = await call("submit", {
-        p_ticket: current.ticket,
+        p_ticket: r.ticket,
         p_name: name,
-        p_score: current.points,
+        p_score: r.points,
       });
-      current.done = true;
-      current.notice = accepted
-        ? "Posted! Your highest score counts."
-        : "Already used or expired. Try a new run.";
-      if (current === run) {
-        trigger.textContent = "★ Global Top 10";
-        await refresh();
+      r.done = true;
+      if (pending.get(r.mode) === r) {
+        pending.delete(r.mode);
+        if (read(key(r.mode))?.ticket === r.ticket) save(key(r.mode), null);
+      }
+      r.notice = accepted
+        ? "Score posted! Your highest score counts."
+        : "Run expired, already posted or outside score limits. Check the board or play again.";
+      if (shown === r) {
+        if (panel.open) refresh();
+        else if (active === r && $("panel").open) open();
       }
     } catch {
-      current.notice = "Couldn’t confirm. Refresh or retry.";
+      r.notice = "Couldn’t confirm. Check Top 10 or retry.";
     } finally {
-      current.busy = false;
-      if (current === run) display();
+      r.busy = false;
+      display();
     }
   };
   window.kgBoard = {
-    reset(){run=null;$("top3").hidden=false;trigger.hidden=true},
-    start() {
-      $("top3").hidden=true;
+    reset() {
+      active = shown = null;
+      home.hidden = false;
       trigger.hidden = true;
-      const current = (run = { points: 0, notice: "Connecting…" });
-      Promise.resolve()
-        .then(() => call("start", { p_device: getDevice(), p_ride:ride() }))
-        .catch(() => null)
-        .then((ticket) => {
-          current.ticket = ticket;
-          current.notice = ticket ? "" : "Local only. Play again to compete.";
-          if (run === current && current.points) {
-            trigger.textContent = ticket
-              ? "★ Post " + current.points + " · Top 10"
-              : "★ Global Top 10";
-            display();
-          }
-        });
+      $("scores").before(posting);
+    },
+    start() {
+      home.hidden = trigger.hidden = true;
+      $("scores").before(posting);
+      shown = null;
+      active = { mode: riding(), time: Date.now(), points: 0 };
+      connect(active);
     },
     finish(points) {
-      if (run) run.points = points;
-      trigger.textContent =
-        run?.ticket && points
-          ? "★ Post " + points + " · Top 10"
-          : "★ Global Top 10";
+      if (!active || !points) return;
+      shown = active;
+      active.points = points;
+      remember(active);
+      trigger.before(posting);
       trigger.hidden = false;
+      trigger.textContent = "View global Top 10";
+      display();
     },
   };
   window.kgBoard.reset();

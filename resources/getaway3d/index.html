@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#281433">
 <title>Kerala Getaway 3D • Kochi at Dusk</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="world" aria-label="Kerala Getaway 3D waterfront chase"></canvas>
@@ -30,16 +30,16 @@
 <dialog id="panel"><div class="tag" id="kicker"></div><h2 id="heading"></h2><p id="copy"></p><button id="ranksButton" hidden>★ Top 10</button><button id="again" class="go">Resume</button><button id="quit">Main menu</button></dialog>
 <dialog id="ranks" aria-labelledby="ranksTitle">
 <header><strong id="ranksTitle">Kerala Getaway · Top 10</strong><button id="backGame">Back</button></header>
-<p id="runMessage" role="status"></p>
+<div id="posting"><p id="runMessage" role="status"></p>
 <form id="publishRun" hidden>
-<input id="nickname" placeholder="Public nickname" aria-label="Public nickname" maxlength="16" required autocomplete="off">
+<input id="nickname" autocorrect="off" autocapitalize="none" placeholder="Public nickname" aria-label="Public nickname" maxlength="16" required autocomplete="off">
 <button id="postScore">Post score</button>
 </form>
-<small id="terms" hidden>Public and permanent. Use 1–16 letters A–Z, numbers, spaces, _ or -. Start with a letter or number.</small>
+<small id="terms" hidden>Public nickname. Use 1–16 letters A–Z, numbers, spaces, _ or -. Start with a letter or number.</small></div>
 <ol id="scores"></ol>
 <footer><small id="updated" role="status"></small><button id="refresh">Refresh</button></footer>
 </dialog>
-<script src="scores.js"></script>
+<script src="scores.js?v=4"></script>
 <audio id="music" loop preload="auto" src="coast.mp3" playsinline></audio>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=4"></script>
 </body></html>
