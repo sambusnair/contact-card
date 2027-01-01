@@ -55,6 +55,15 @@ section h2 a{color:var(--ink)}
 <div class="links"><a href="/resources/rca/">Create an RCA →</a><a href="/resources/rca/#example">Try an example</a></div>
 </div>
 </section>
+<section style="--accent:#61ffe0">
+<a href="/resources/getaway3d/"><img src="/resources/getaway3d/cover.jpg" width="880" height="510" style="height:auto" alt="Kerala Getaway 3D at sunset on Kochi’s Marine Drive"></a>
+<div>
+<div class="label" style="color:var(--accent)">Games · Kochi</div>
+<h2><a href="/resources/getaway3d/">Kerala Getaway 3D</a></h2>
+<p>Hitch up your mundu or grab the scooter. Dodge traffic on Marine Drive, collect coins and watch out for the flying chappal.</p>
+<div class="links"><a href="/resources/getaway3d/">Play in 3D →</a></div>
+</div>
+</section>
 {% assign lessons = site.posts | where_exp: "post", "post.lesson" | sort: 'lesson' | reverse %}
 {% for item in lessons %}
 <section style="--accent:{% if item.lesson == 'metrics' %}#ffda36{% else %}var(--lime){% endif %}">
