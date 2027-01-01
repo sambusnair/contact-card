@@ -90,14 +90,27 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
  window.toggleGameFullscreen=toggleGameFullscreen;
  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("game-fallback-fullscreen")});
  document.addEventListener("webkitfullscreenchange",()=>{if(!document.webkitFullscreenElement)document.body.classList.remove("game-fallback-fullscreen")});
+ const sessionKey="ssn.portfolio.unlocked.v1";
+ const enter=form.querySelector('button[type="submit"]');
+ let unlocked=false;
+ try{unlocked=sessionStorage.getItem(sessionKey)==="1";}catch(_){}
+ function openPortfolio(){
+  field.value="";
+  field.hidden=true;
+  enter.textContent="Open portfolio ↗";
+  message.textContent="";gate.style.display="none";preview.style.display="block";frame.src="portfolio.html?v=session-01";
+ }
+ if(unlocked)openPortfolio();
  form.addEventListener("submit",event=>{
   event.preventDefault();
-  if(field.value.trim()==="Demokanikkada"){
-   message.textContent="";gate.style.display="none";preview.style.display="block";frame.src="portfolio.html?v=blog-01";
+  if(unlocked || field.value.trim()==="Demokanikkada"){
+   unlocked=true;
+   try{sessionStorage.setItem(sessionKey,"1");}catch(_){}
+   openPortfolio();
   }else{message.textContent="Incorrect access phrase.";field.select();}
  });
  document.getElementById("back").addEventListener("click",()=>{
-  frame.src="about:blank";preview.style.display="none";gate.style.display="flex";field.value="";field.focus();
+  frame.src="about:blank";preview.style.display="none";gate.style.display="flex";enter.focus();
  });
 })();
 </script>

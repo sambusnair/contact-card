@@ -53,7 +53,7 @@ html.in-preview .hero .nav{padding-right:max(102px,calc((100% - var(--max))/2))}
  const menu = document.querySelector('.menu-toggle');
  if(window.self !== window.top){
    document.documentElement.classList.add('in-preview');
-   blog.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'});
+   blog.querySelectorAll('a').forEach(a=>{a.target='_top'});
  }
  document.addEventListener('click',e=>{
    if(!blog.contains(e.target) || e.target.closest('a'))blog.open=false;
