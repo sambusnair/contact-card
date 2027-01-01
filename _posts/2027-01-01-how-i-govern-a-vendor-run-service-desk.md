@@ -17,6 +17,8 @@ That gap is where much of my work as a Service Delivery Manager (SDM) begins.
 
 ## Where the vendor’s role ends and mine begins
 
+![A service desk analyst takes a call alongside colleagues at their workstations.](/blog/photos/service-desk-operations.jpg)
+
 The vendor runs the first-line (L1) service desk. Its team leads manage shifts, queues, individual performance and coaching. The analysts log contacts, assess impact and urgency, resolve what they can and escalate issues that need specialist support.
 
 I’m accountable for how that service performs for the business. I check delivery against the agreed scope, service hours and quality standards. If a shift regularly struggles to cover demand, I expect the vendor to explain the gap and propose a recovery plan. I then check whether the plan worked.
@@ -36,6 +38,8 @@ An SLA defines the service commitments we’ve agreed. Key performance indicator
 **Customer satisfaction (CSAT) and dissatisfied feedback (DSAT).** I read the comments and check how many people responded. A low rating might reflect a poor handover, an unclear update or a lengthy wait for another team. Each calls for a different action.
 
 ## My monthly ticket spot checks
+
+![A reviewer checks a quality checklist against highlighted ticket notes.](/blog/photos/service-desk-quality.jpg)
 
 I include a random sample of closed tickets alongside specific complaints, repeat contacts and escalations. I keep those samples separate. If I deliberately select difficult cases, I can learn from them, but I can’t use them to estimate the quality of the entire desk.
 
@@ -60,6 +64,8 @@ For the network issue, I’d ask the vendor to check for similar incidents and v
 I record the agreed action, owner, due date and evidence needed for closure. If the action is to revise a KB article, the publication date tells me the edit happened. The next batch of tickets tells me whether it helped.
 
 ## The goals I set myself each quarter
+
+![A manager and two colleagues review their quarterly priorities on a glass planning board.](/blog/photos/service-desk-quarterly.jpg)
 
 At the quarterly business review (QBR), I want to answer a question about my own performance too. **What did I make easier for the next person who needed support?**
 

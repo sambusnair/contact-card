@@ -48,5 +48,3 @@ Nearly four years later, here I am writing about the soda.
 ![My cream and black Royal Enfield parked on the sandy roadside, with a black helmet on the tank and a long shadow on the ground.](/blog/photos/ride-on-the-stand.jpg)
 
 Helmet on the tank. Morning sun on the exhaust. Plenty of space to walk around and find a good angle.
-
-I checked the timestamps. There’s another photo of the bike eight seconds later.
