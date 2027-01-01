@@ -1,0 +1,54 @@
+---
+title: Resources
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resources · Sambu S Nair</title>
+<meta name="description" content="Hands-on service desk and AI tutorials with calculators, practical examples and quizzes.">
+<link rel="stylesheet" href="/blog/blog.css?v=2">
+<style>
+main{padding:clamp(30px,6vw,72px) 0}
+h1{margin:0 0 .65em}
+section{border-top:1px solid var(--line);padding:36px 0;display:grid;grid-template-columns:38% 1fr;gap:clamp(26px,5vw,64px);align-items:center}
+section img{width:100%;border-radius:12px;display:block}
+section a{color:var(--accent)}
+section p{color:#c9cdc5;margin:12px 0 20px}
+section h2 a{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:9px}
+.links a{padding:10px 14px;border-radius:8px;border:1px solid #42453d;font-size:.9rem}
+.links a:first-child{background:var(--accent);color:#080908;font-weight:bold}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:20px}section img{max-height:240px;object-fit:cover}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="/portfolio.html" aria-label="Portfolio"><img src="/ssn-monogram.png" width="76" height="76" alt="SSN"></a>
+<nav aria-label="Main"><a href="/portfolio.html">Portfolio</a><a href="/blog/">My Blog</a><a href="/resources/" aria-current="page">Resources</a></nav></header>
+<main>
+<h1>Resources<span>.</span></h1>
+{% assign lessons = site.posts | where_exp: "post", "post.lesson" | sort: 'lesson' | reverse %}
+{% for item in lessons %}
+<section style="--accent:{% if item.lesson == 'metrics' %}#ffda36{% else %}var(--lime){% endif %}">
+<a href="{{ item.url }}"><img src="{{ item.cover }}" alt="{{ item.cover_alt | escape }}"></a>
+<div>
+<div class="label" style="color:var(--accent)">{% if item.lesson == 'metrics' %}Service delivery{% else %}Technology{% endif %}</div>
+<h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
+<p>{{ item.summary | escape }}</p>
+<div class="links">
+<a href="{{ item.url }}">Start tutorial →</a>
+{% if item.lesson == 'metrics' %}
+<a href="{{ item.url }}#contact-lab">FCR</a><a href="{{ item.url }}#quality-lab">FTR</a>
+<a href="{{ item.url }}#time-lab">MTTR</a><a href="{{ item.url }}#survey-lab">CSAT</a>
+<a href="{{ item.url }}#burn-lab">SLA burn rate</a><a href="{{ item.url }}#queue-lab">Backlog</a>
+<a href="{{ item.url }}#review">Governance</a><a href="{{ item.url }}#desk-quiz">Service desk quiz</a>
+{% elsif item.lesson == 'ai' %}
+<a href="{{ item.url }}#memory-lab">GPU memory calculator</a><a href="{{ item.url }}#ai-quiz">AI quiz</a>
+{% endif %}
+</div></div>
+</section>
+{% endfor %}
+</main>
+<footer><span>Sambu S Nair</span><a href="/portfolio.html">Back to portfolio</a></footer>
+</body></html>
