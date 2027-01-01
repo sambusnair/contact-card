@@ -1,0 +1,52 @@
+/* Loaded only for the service desk feature. */
+:root{
+  --yellow:#ffda36;
+  --lime:var(--yellow);
+  --ink:#fbfbf6;
+  --muted:#b8b8af;
+  --line:#34342f;
+}
+body{background:#050505}
+::selection{background:var(--yellow);color:#080808}
+.reading{max-width:960px;margin-top:clamp(38px,6vw,74px)}
+.label{font-weight:700;letter-spacing:.16em}
+h1{
+  color:var(--yellow);font-size:clamp(2.35rem,7vw,5.25rem);
+  line-height:1.02;letter-spacing:-.055em;margin:.29em 0 .4em;
+}
+h1::first-line{color:var(--ink)}
+.meta{line-height:1.8}
+.cover{width:100%;margin:2rem auto 0;border-bottom:4px solid var(--yellow)}
+.prose{max-width:740px;margin:clamp(32px,5vw,60px) auto;color:#deded9;line-height:1.72;counter-reset:section}
+.prose>p:first-child{font-size:1.2em;line-height:1.5;letter-spacing:-.018em;color:var(--ink)}
+.prose strong,.prose h2,.prose h3{color:var(--yellow)}
+.prose h2{
+  counter-increment:section;font-size:clamp(1.8rem,4vw,2.65rem);
+  line-height:1.1;margin:1.8em 0 .65em;scroll-margin-top:1em;
+}
+.prose h2::before{
+  content:counter(section,decimal-leading-zero);
+  display:block;margin-bottom:15px;
+  font:700 .85rem/1.1 ui-monospace,monospace;letter-spacing:.1em;
+  background:linear-gradient(var(--line),var(--line)) 100% 50%/calc(100% - 38px) 1px no-repeat;
+}
+.prose img{margin:1.4em auto;width:100%}
+.prose h2 ~ p>strong:first-child{display:block;line-height:1.35;margin-bottom:.32em}
+.prose h2 ~ p:has(>strong:first-child){padding-left:1em;border-left:2px solid var(--yellow);margin:1.5em 0}
+.prose ul{padding:0;list-style:none;margin:1.5em 0}
+.prose li{position:relative;padding:.75em 0 .75em 1.85em;border-bottom:1px solid var(--line)}
+.prose li::before{content:"";width:.38em;height:.72em;position:absolute;left:.3em;top:1.06em;border:solid var(--yellow);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.prose blockquote{
+  background:var(--yellow);color:#090909;border:0;border-radius:10px;
+  padding:clamp(21px,4vw,36px);margin:1.1em 0;font-size:clamp(1.45rem,3.4vw,2.1rem);
+  font-weight:750;letter-spacing:-.035em;line-height:1.22;text-wrap:balance;
+}
+.prose blockquote p{margin:0}
+.prose h3{font-size:clamp(1.28rem,2.6vw,1.6rem);line-height:1.25;letter-spacing:-.025em;margin:1.6em 0 .4em}
+.prose h3+p{margin-top:0}
+.prose p:last-child{font-weight:700;color:var(--yellow)}
+@media(max-width:520px){
+  .meta{font-size:.64rem;letter-spacing:.06em}
+  .cover{margin-top:1.5rem}
+  .prose h2{margin-top:1.6em}
+}

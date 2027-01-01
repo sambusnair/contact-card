@@ -13,11 +13,11 @@ main{width:min(100%,780px);display:flex;flex-direction:column;align-items:center
 .logo{display:block;width:min(68vw,310px);height:auto;max-height:42svh;object-fit:contain;filter:drop-shadow(0 0 28px #d5fb5318)}
 h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1;letter-spacing:-.06em;margin:8px 0 0}
 h1 span{color:var(--acid)}p{margin:0;color:var(--muted);font-size:.98rem;line-height:1.65}
-form{width:min(100%,420px);display:flex;flex-direction:column;gap:10px;margin-top:12px}
-input{width:100%;padding:14px 16px;border:1px solid #41463a;border-radius:9px;background:#101310;color:var(--ink);font:inherit;text-align:center;outline:none}
-input:focus{border-color:var(--acid);box-shadow:0 0 0 3px #d5fb5318}
 button{padding:13px;border:0;border-radius:9px;background:var(--acid);color:#11140b;font-weight:800;letter-spacing:.08em;cursor:pointer}
-#message{min-height:1.2em;margin:0;color:#ffb4a9;font-size:.82rem}
+#visit-demo{display:inline-flex;align-items:center;justify-content:center;gap:22px;margin:12px 0 14px;padding:15px 32px;min-height:50px;line-height:1.25;font-family:inherit;font-size:1rem;letter-spacing:.01em;transition:background .15s}
+#visit-demo::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#visit-demo:hover{background:#e4ff8b}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 #game-stage{display:block;position:relative;width:100%;aspect-ratio:960/420;overflow:hidden;background:transparent}
 .game-embed{display:block;width:100%;height:100%;border:0;border-radius:0;background:transparent;overflow:hidden;margin:0}
 #game-stage:fullscreen,#game-stage:-webkit-full-screen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;z-index:99999;background:#f8f5ec}
@@ -44,11 +44,7 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
 <img class="logo" src="ssn-monogram.png" alt="SSN logo">
 <h1>Something <span>better</span><br>is coming.</h1>
 <p>We're working behind the scenes to bring you a refreshed experience. Please check back soon.</p>
-<form id="access-form">
-<input id="access-code" type="text" placeholder="Enter access phrase" aria-label="Access phrase" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button type="submit">ENTER ↗</button>
-</form>
-<p id="message" role="status" aria-live="polite"></p>
+<button type="button" id="visit-demo" aria-controls="preview">Visit Demo site</button>
 <div id="game-stage"><iframe class="game-embed" src="game.html?v=16" title="" allowfullscreen webkitallowfullscreen allow="fullscreen" aria-label="Game" loading="eager"></iframe></div>
 </main>
 <section id="preview" aria-label="Existing portfolio preview">
@@ -57,8 +53,8 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
 </section>
 <script>
 (()=>{
- const form=document.getElementById("access-form"),field=document.getElementById("access-code");
- const message=document.getElementById("message"),gate=document.getElementById("gate");
+ const visit=document.getElementById("visit-demo"),gate=document.getElementById("gate");
+ const back=document.getElementById("back");
  const preview=document.getElementById("preview"),frame=document.getElementById("portfolio-frame");
  const gameStage=document.getElementById("game-stage");
  function lockLandscape(){
@@ -90,27 +86,17 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
  window.toggleGameFullscreen=toggleGameFullscreen;
  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("game-fallback-fullscreen")});
  document.addEventListener("webkitfullscreenchange",()=>{if(!document.webkitFullscreenElement)document.body.classList.remove("game-fallback-fullscreen")});
- const sessionKey="ssn.portfolio.unlocked.v1";
- const enter=form.querySelector('button[type="submit"]');
- let unlocked=false;
- try{unlocked=sessionStorage.getItem(sessionKey)==="1";}catch(_){}
- function openPortfolio(){
-  field.value="";
-  field.hidden=true;
-  enter.textContent="Open portfolio ↗";
-  message.textContent="";gate.style.display="none";preview.style.display="block";frame.src="portfolio.html?v=session-01";
- }
- if(unlocked)openPortfolio();
- form.addEventListener("submit",event=>{
-  event.preventDefault();
-  if(unlocked || field.value.trim()==="Demokanikkada"){
-   unlocked=true;
-   try{sessionStorage.setItem(sessionKey,"1");}catch(_){}
-   openPortfolio();
-  }else{message.textContent="Incorrect access phrase.";field.select();}
+ visit.addEventListener("click",()=>{
+  gate.style.display="none";
+  preview.style.display="block";
+  frame.src="portfolio.html?v=demo-01";
+  back.focus();
  });
- document.getElementById("back").addEventListener("click",()=>{
-  frame.src="about:blank";preview.style.display="none";gate.style.display="flex";enter.focus();
+ back.addEventListener("click",()=>{
+  frame.src="about:blank";
+  preview.style.display="none";
+  gate.style.display="flex";
+  visit.focus();
  });
 })();
 </script>

@@ -1,6 +1,7 @@
 ---
 title: How I Govern a Vendor-Run Service Desk
 topic: technology
+article_style: service-desk
 summary: A ticket can meet its SLA and still leave someone chasing a fix. Here’s how I review vendor performance, check ticket quality and set my own quarterly goals as a Service Delivery Manager.
 cover: /blog/photos/service-desk-governance.jpg
 cover_alt: Illustration of a headset beside a monitor while a service desk team reviews a performance chart.
@@ -67,7 +68,9 @@ I record the agreed action, owner, due date and evidence needed for closure. If 
 
 ![A manager and two colleagues review their quarterly priorities on a glass planning board.](/blog/photos/service-desk-quarterly.jpg)
 
-At the quarterly business review (QBR), I want to answer a question about my own performance too. **What did I make easier for the next person who needed support?**
+At the quarterly business review (QBR), I want to answer a question about my own performance too.
+
+> What did I make easier for the next person who needed support?
 
 I start with the previous quarter’s baseline, agree the priorities with the business and check progress each month. Here’s an illustrative plan. The numbers are examples, and the goals are separate from the vendor’s contractual commitments.
 
