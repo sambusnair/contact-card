@@ -6,32 +6,65 @@ admin: true
 <section class="reading admin">
   <a class="label" href="/blog/">← My Blog</a>
   <h1>Blog admin<span>.</span></h1>
-  <p>Write, add photos or update a post in Pages CMS. Sign in with GitHub and select <strong>sambusnair/contact-card</strong> on the <strong>main</strong> branch. Only authorized editors can save changes.</p>
-  <a class="button" href="https://app.pagescms.org/github/sambusnair/contact-card" target="_blank" rel="noopener noreferrer">Open editor ↗</a>
-  <h2>Publish a post</h2>
-  <ol>
-    <li>Open <strong>Blog posts</strong>. Create a new entry or select one to edit.</li>
-    <li>Choose <strong>Technology</strong> or <strong>Personal</strong>. Add a cover photo or insert photos in the text. Compressed WebP or JPEG files keep the site small.</li>
-    <li>Turn on <strong>Publish on the blog</strong> and save. GitHub Pages rebuilds automatically.</li>
-  </ol>
-  <p><strong>This repository is public.</strong> Saved drafts, past revisions and uploaded photos can be viewed on GitHub even when a post is hidden on the blog.</p>
-  <details>
-    <summary>Write directly on GitHub</summary>
-    <p>With repository write access, you can publish without Pages CMS.</p>
-    <ol>
-      <li><a href="https://github.com/sambusnair/contact-card/upload/main/blog/photos" target="_blank" rel="noopener">Upload photos ↗</a> and commit them first. Use short filenames without spaces.</li>
-      <li><a href="https://github.com/sambusnair/contact-card/new/main/_posts" target="_blank" rel="noopener">Create a post ↗</a> in <code>_posts</code>. Name it <code>YYYY-MM-DD-post-title.md</code> using today's date and a unique title.</li>
-      <li>Copy the template below, change the title and set <code>topic</code> to <code>technology</code> or <code>personal</code>. Replace the example image line or remove it. Commit to <code>main</code> to publish.</li>
-    </ol>
-    <pre>---
-title: "My post title"
-topic: technology
-published: true
----
-
-Write your story here.
-
-![Describe the photo](/blog/photos/example.jpg)</pre>
-    <p>To edit a post, <a href="https://github.com/sambusnair/contact-card/tree/main/_posts" target="_blank" rel="noopener">open its file ↗</a>, choose the pencil icon and commit your changes.</p>
-  </details>
+  <style>
+    #unlock input{display:block;width:min(100%,400px);font:inherit;color:var(--ink);padding:14px;margin:10px 0;background:#111;border:1px solid #686b62;border-radius:8px}
+    .admin button{border:0;font:inherit;font-weight:bold;cursor:pointer}
+    #notice{color:#ffc391}
+  </style>
+  <form id="unlock" method="post">
+    <label for="phrase">Admin passphrase</label>
+    <input id="phrase" type="password" autocomplete="off" required aria-describedby="notice">
+    <button type="submit" class="button">Unlock admin →</button>
+    <p id="notice" role="status"></p>
+    <noscript>Enable JavaScript to unlock the admin links.</noscript>
+  </form>
+  <div id="private" hidden>
+    <button type="button" class="button" id="lock">Lock admin</button>
+    <div id="links"></div>
+  </div>
 </section>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const form = byId('unlock'), field = byId('phrase'), notice = byId('notice');
+  const panel = byId('private'), links = byId('links'), lock = byId('lock');
+  const [salt,iv,payload] = ["UOtOwxmBs4cMsozaqiHVlg==","+04CinXMI5byuOaN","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"].map(s => Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+  let epoch = 0;
+  function reset() {
+    epoch++;
+    panel.hidden = true;
+    links.replaceChildren();
+    field.value = notice.textContent = '';
+    form.hidden = false;
+    form.querySelector('button').disabled = false;
+  }
+  lock.onclick = () => { reset(); field.focus(); };
+  window.addEventListener('pagehide',reset);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (!window.crypto?.subtle) {
+      notice.textContent = 'Open this page over HTTPS in a modern browser.';
+      return;
+    }
+    const attempt = ++epoch;
+    form.querySelector('button').disabled = true;
+    notice.textContent = 'Checking…';
+    try {
+      const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value),'PBKDF2',false,['deriveKey']);
+      field.value = '';
+      const key = await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt']);
+      const data = await crypto.subtle.decrypt({name:'AES-GCM',iv},key,payload);
+      if (attempt !== epoch) return;
+      links.innerHTML = new TextDecoder().decode(data);
+      form.hidden = true;
+      panel.hidden = false;
+      lock.focus();
+    } catch {
+      if (attempt !== epoch) return;
+      reset();
+      notice.textContent = 'Unable to unlock. Check your passphrase and try again.';
+      field.focus();
+    }
+  };
+})();
+</script>
