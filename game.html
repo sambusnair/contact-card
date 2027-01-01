@@ -10,10 +10,40 @@
 html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:transparent}
 html:fullscreen,html:-webkit-full-screen{width:100vw;height:100vh;background:#f8f5ec}
 canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#ranksButton,#ranks button,#ranks input{border:1px solid #31533f;border-radius:12px;padding:7px 12px;font:700 clamp(12px,2vw,17px) system-ui;background:#31533f;color:white;cursor:pointer}
+#ranksButton{position:fixed;left:2%;bottom:4%;background:#193f32;color:#ffdf88;box-shadow:0 2px 6px #0004}
+#ranks{box-sizing:border-box;width:min(96%,510px);max-width:96%;max-height:96%;margin:auto;background:#fffaf0;color:#193f32;border:2px solid #31533f;border-radius:16px;padding:clamp(9px,3vh,20px);font:600 clamp(12px,2vw,16px) system-ui;overscroll-behavior:contain}
+#ranks::backdrop{background:#102b24a8}
+#ranks header,#ranks form,#ranks li,#ranks footer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#ranks [hidden]{display:none}
+#ranks header{position:sticky;top:0;background:#fffaf0;padding-bottom:6px}
+#ranks strong{font-size:1.25em}
+#ranks input{flex:1;min-width:0;width:100%;background:white;color:#193f32;font-size:16px;cursor:text}
+#ranks button:disabled{opacity:.6}
+#ranks ol{padding:0;margin:6px 0}
+#ranks li{padding:5px 8px;border-bottom:1px solid #31533f26;font-variant-numeric:tabular-nums}
+#ranks li:first-child{background:#ffdf88;border-radius:7px}
+#ranks li span{flex:1}
+#ranks p{margin:5px 0}
+#ranks small{font-weight:500}
+#ranks footer button{background:transparent;color:#31533f}
 </style>
 </head>
 <body>
 <canvas id="game" width="960" height="420" aria-label="Kerala Getaway endless runner"></canvas>
+<button id="ranksButton" hidden>★ Global Top 10</button>
+<dialog id="ranks" aria-labelledby="ranksTitle">
+<header><strong id="ranksTitle">Kerala Getaway · Top 10</strong><button id="backGame">Back</button></header>
+<p id="runMessage" role="status"></p>
+<form id="publishRun" hidden>
+<input id="nickname" placeholder="Public nickname" aria-label="Public nickname" maxlength="16" required autocomplete="off">
+<button id="postScore">Post score</button>
+</form>
+<small id="terms" hidden>Public and permanent. Use 1–16 letters A–Z, numbers, spaces, _ or -. Start with a letter or number.</small>
+<ol id="scores"></ol>
+<footer><small id="updated" role="status"></small><button id="refresh">Refresh</button></footer>
+</dialog>
+<script src="kerala-scores.js"></script>
 <script>
 (()=>{
  const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -704,7 +734,7 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   else if(state==="shop")updateShopSequence(dt);
   else if(state==="crash"){
    elapsed+=dt;crashTimer-=dt;updateGlass(dt);
-   if(crashTimer<=0){state="ready";obstacles=[];glassBits=[];drinkBoostTimer=0;}
+   if(crashTimer<=0){state="ready";window.kgBoard?.finish(Math.floor(score));obstacles=[];glassBits=[];drinkBoostTimer=0;}
   }else if(state==="over"){elapsed+=dt;restartIn-=dt;if(restartIn<=0)state="ready";}
   if(state==="ready")drawReady();
   else if(state==="intro")drawIntro(introTime);
@@ -718,6 +748,7 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
   raf=requestAnimationFrame(loop);
  }
  function startIntro(){
+  window.kgBoard?.start();
   state="intro";introTime=0;playerY=0;vy=0;obstacles=[];world=0;
   jumpHeld=false;holdTime=0;jumpsUsed=0;glassBits=[];last=0;
  }
@@ -793,6 +824,7 @@ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain
  window.addEventListener("touchend",jumpUp,{passive:true});
  window.addEventListener("blur",jumpUp);
  window.addEventListener("keydown",e=>{
+  if(document.getElementById("ranks").open||e.target instanceof HTMLButtonElement)return;
   if(e.code==="KeyF"&&!e.repeat){e.preventDefault();toggleFullscreen();return;}
   if((e.code==="KeyP"||e.code==="Escape")&&!e.repeat){
    if(state==="running"){e.preventDefault();state="paused";jumpUp();return;}
