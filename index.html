@@ -36,7 +36,8 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
 }
 #preview{display:none;position:fixed;inset:0;background:var(--bg);z-index:5}
 #preview iframe{width:100%;height:100%;border:0}
-#back{position:fixed;z-index:6;top:14px;right:14px;padding:10px 14px;border:1px solid #d5fb5380;background:#101310;color:var(--acid);border-radius:8px}
+#back{position:fixed;z-index:6;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1.5px solid var(--acid);border-radius:50%;background:var(--bg);color:var(--acid)}
+#back:hover{background:var(--acid);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
 <div id="game-stage"><iframe class="game-embed" src="game.html?v=16" title="" allowfullscreen webkitallowfullscreen allow="fullscreen" aria-label="Game" loading="eager"></iframe></div>
 </main>
 <section id="preview" aria-label="Existing portfolio preview">
-<button id="back" type="button">BACK</button>
+<button id="back" type="button" aria-label="Back to home" title="Back to home"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
 <iframe id="portfolio-frame" title="Existing SSN portfolio"></iframe>
 </section>
 <script>
