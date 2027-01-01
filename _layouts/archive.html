@@ -2,9 +2,10 @@
 layout: blog
 ---
 {% assign posts = site.posts %}
-{% if page.topic %}{% assign posts = site.posts | where: 'topic', page.topic %}{% endif %}
+{% if page.tutorials %}{% assign posts = site.posts | where_exp: "post", "post.lesson" %}
+{% elsif page.topic %}{% assign posts = site.posts | where: 'topic', page.topic %}{% endif %}
 <section class="mast">
-  <div class="label">Sambu S Nair &nbsp; / &nbsp; {% if page.topic %}My Blog{% else %}Journal{% endif %}</div>
+  <div class="label">Sambu S Nair &nbsp; / &nbsp; {% if page.topic or page.tutorials %}My Blog{% else %}Journal{% endif %}</div>
   <h1>{{ page.title }}<span>.</span></h1>
   <svg class="art" viewBox="0 0 400 220" fill="none" aria-hidden="true">
     {% if page.topic == 'personal' %}

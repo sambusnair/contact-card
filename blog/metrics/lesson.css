@@ -1,0 +1,34 @@
+.prose h2{line-height:1.1}
+.lesson-links{display:flex;flex-wrap:wrap;gap:6px 16px;padding:1em 0;border-block:1px solid var(--line);font-size:1rem}
+.lesson-links a{padding:6px 0;text-underline-offset:4px}
+.prose .lab{background:#121210;border-color:#39392f;font-variant-numeric:tabular-nums}
+.lab:empty{display:none}
+.prose .lab h3{color:var(--ink);margin-bottom:.55em}
+.lab .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end;gap:14px}
+.lab .controls label{cursor:text;color:#d4d4cc;min-width:0}
+.lab input[type=number]{display:block;width:100%;margin-top:6px;font:inherit;font-size:1.12rem;font-weight:600;background:#22221e;border:1px solid #616153;color:white;padding:10px;border-radius:7px;min-height:46px}
+.lab .result{background:#060605;line-height:1.55}
+.lab .result strong{font-size:clamp(1.3rem,4vw,1.7rem);line-height:1.25;margin-bottom:7px;letter-spacing:-.02em}
+.lab .result span{display:block;color:#deded9}
+.lab .result.invalid strong{color:#ffb99c}
+.lab button{background:#24241f;border-color:#525247}
+.lab button[type=reset]{font-size:.95rem;background:transparent}
+.lab small{color:#c5c5bc;margin:.5em 0 1.2em}
+.lab .breakdown{display:flex;gap:0;overflow:hidden;border-radius:5px;margin:17px 0 8px;height:15px}
+.breakdown i:nth-child(1){background:var(--yellow)}
+.breakdown i:nth-child(2){background:repeating-linear-gradient(120deg,#a3a39a 0 3px,#4d4d47 3px 6px)}
+.breakdown i:nth-child(3){background:#ff9778}
+.lab .legend{display:flex;gap:5px 16px;flex-wrap:wrap;font-size:.89rem}
+.lab .legend span:first-child{color:var(--yellow)}
+.lab .legend span:nth-child(3){color:#ffac93}
+.lab button.answer{line-height:1.45}
+.lab .answer.correct{border-color:var(--yellow)}
+.lab .answer.wrong{border-color:#ff9778}
+.prose .lab ol{list-style:none;padding:0}
+.prose .lab li{padding-left:0}
+.prose .lab li:before{content:none}
+.prose>p:last-child{font-size:1rem;font-weight:400;color:var(--muted)}
+@media(max-width:530px){
+  .lab .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lab label:last-child:nth-child(odd){grid-column:1/-1}
+}
