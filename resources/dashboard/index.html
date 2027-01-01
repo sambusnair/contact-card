@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    />
+    <title>ServiceNow dashboard · Sambu S Nair</title>
+    <link rel="stylesheet" href="/blog/blog.css?v=2" />
+    <link rel="stylesheet" href="../tools.css" />
+    <script defer src="../lib/xlsx.js"></script>
+    <script type="module" src="../dashboard.js"></script>
+  </head>
+  <body class="dashboard">
+    <header class="bar">
+      <a class="brand" href="/portfolio.html" aria-label="Portfolio"
+        ><img src="/ssn-monogram.png" width="76" height="76" alt="SSN"
+      /></a>
+      <nav aria-label="Tools">
+        <a href="../">Resources</a
+        ><a href="../dashboard/" aria-current="page">Dashboard</a
+        ><a href="../spotchecks/">Spot checks</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="label">Service delivery</div>
+        <h1>ServiceNow dashboard<span>.</span></h1>
+        <p>
+          Turn an Excel export into a view of backlog, SLA breaches and
+          ownership. Filter by team and priority to see which tickets need
+          attention.
+        </p>
+      </div>
+      <section id="drop" class="row">
+        <div class="row">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" />
+          </svg>
+          <div>
+            <strong>Drop a ticket export here</strong
+            ><small>XLSX, XLS or CSV · One file up to 25 MB</small>
+          </div>
+        </div>
+        <div class="row">
+          <input type="file" id="file" hidden accept=".xlsx,.xls,.csv" /><button
+            class="primary"
+            id="pick"
+          >
+            Choose Excel or CSV</button
+          ><button id="sample">Try example</button>
+        </div>
+      </section>
+      <div class="privacy">Processed in this tab · No ticket uploads</div>
+      <details class="help">
+        <summary>File requirements and privacy</summary>
+        <p>
+          Include Number and State or Active. Add Priority, Assignment group,
+          Assigned to, Opened, Updated, Has breached or Made SLA, Reopen count
+          and Reassignment count for more checks. Use one row per ticket. Dates
+          without a time zone use your local time. Use authorised exports only.
+          Files are processed in this tab and are never uploaded. Clear results
+          when finished. Downloaded reports can contain ticket details.
+        </p>
+      </details>
+      <div id="notice" role="status"></div>
+      <section id="report" hidden>
+        <div class="row between">
+          <div>
+            <div id="source" class="label"></div>
+            <h2 id="name"></h2>
+          </div>
+          <div class="row">
+            <button id="download">Export CSV ↓</button
+            ><button id="clear">Clear</button>
+          </div>
+        </div>
+        <p id="info"></p>
+        <div id="controls" class="row"></div>
+        <div id="results"></div>
+      </section>
+    </main>
+    <footer><span>Sambu S Nair</span><a href="../">All resources →</a></footer>
+  </body>
+</html>

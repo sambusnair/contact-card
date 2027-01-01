@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    />
+    <title>Spot checks · Sambu S Nair</title>
+    <link rel="stylesheet" href="/blog/blog.css?v=2" />
+    <link rel="stylesheet" href="../tools.css" />
+    <script type="module" src="../spotchecks.js"></script>
+  </head>
+  <body class="spotchecks">
+    <header class="bar">
+      <a class="brand" href="/portfolio.html" aria-label="Portfolio"
+        ><img src="/ssn-monogram.png" width="76" height="76" alt="SSN"
+      /></a>
+      <nav aria-label="Tools">
+        <a href="../">Resources</a><a href="../dashboard/">Dashboard</a
+        ><a href="../spotchecks/" aria-current="page">Spot checks</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="label">Quality assurance</div>
+        <h1>Spot checks<span>.</span></h1>
+        <p>
+          Review ticket PDFs for ownership, troubleshooting, customer updates
+          and resolution evidence. Inspect each finding before coaching the
+          team.
+        </p>
+      </div>
+      <section id="drop" class="row">
+        <div class="row">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" />
+          </svg>
+          <div>
+            <strong>Drop ticket PDFs here</strong
+            ><small
+              >Text PDFs · One ticket per file · Up to 50 files, 50 MB
+              total</small
+            >
+          </div>
+        </div>
+        <div class="row">
+          <input type="file" id="file" hidden accept=".pdf" multiple /><button
+            class="primary"
+            id="pick"
+          >
+            Choose PDFs</button
+          ><button id="sample">Try example</button>
+        </div>
+      </section>
+      <div class="privacy">Processed in this tab · No ticket uploads</div>
+      <details class="help">
+        <summary>File requirements and privacy</summary>
+        <p>
+          Use a selectable-text export with labelled fields such as Number,
+          State, Short description, Assignment group, Assigned to, Work notes
+          and Additional comments. Include Resolution code and Resolution notes
+          for completed tickets. Scans and ambiguous records need manual review.
+          Use authorised exports only. Files are processed in this tab and are
+          never uploaded. Clear results when finished. Downloaded reports can
+          contain ticket details.
+        </p>
+      </details>
+      <div id="notice" role="status"></div>
+      <section id="report" hidden>
+        <div class="row between">
+          <div>
+            <div id="source" class="label"></div>
+            <h2 id="name"></h2>
+          </div>
+          <div class="row">
+            <button id="download">Export CSV ↓</button
+            ><button id="clear">Clear</button>
+          </div>
+        </div>
+        <p id="info"></p>
+        <div id="controls" class="row"></div>
+        <div id="results"></div>
+      </section>
+    </main>
+    <footer><span>Sambu S Nair</span><a href="../">All resources →</a></footer>
+  </body>
+</html>
