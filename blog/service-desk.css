@@ -11,7 +11,7 @@ body{background:#050505}
 .reading{max-width:960px;margin-top:clamp(38px,6vw,74px)}
 .label{font-weight:700;letter-spacing:.16em}
 h1{
-  color:var(--yellow);font-size:clamp(2.35rem,7vw,5.25rem);
+  color:var(--yellow);font-size:clamp(2.25rem,6.6vw,4.9rem);
   line-height:1.02;letter-spacing:-.055em;margin:.29em 0 .4em;
 }
 h1::first-line{color:var(--ink)}

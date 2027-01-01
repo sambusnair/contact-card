@@ -1,5 +1,5 @@
 ---
-title: How I Govern a Vendor-Run Service Desk
+title: How I Govern a Vendor‑Run Service Desk
 topic: technology
 article_style: service-desk
 summary: A ticket can meet its SLA and still leave someone chasing a fix. Here’s how I review vendor performance, check ticket quality and set my own quarterly goals as a Service Delivery Manager.
