@@ -477,3 +477,15 @@ h2 {
     font-size: 9px;
   }
 }
+#top3,#ranksButton,#ranks button{background:var(--mint);color:#1a1230;border-radius:30px;font-weight:800;padding:11px 14px;font-size:14px}
+#ranksButton{width:100%;margin-bottom:12px;background:var(--cream)}
+#ranks{overflow:auto;touch-action:pan-y}
+#ranks header,#ranks footer,#ranks form,#scores li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ranks form{flex-wrap:wrap}
+#nickname{flex:1;min-width:110px;width:130px;user-select:text;-webkit-user-select:text;font:16px system-ui;padding:10px;border-radius:10px;border:0}
+#terms{display:block;margin-top:8px;color:#ccc2dc}
+#scores{padding:0}
+#scores li{border-bottom:1px solid #ffffff26;padding:7px 0;font-size:14px}
+#scores span{flex:1;overflow-wrap:anywhere}
+#scores b,#scores li:first-child{color:var(--mint)}
+@media(max-width:410px){#top3,#back{padding:8px;font-size:12px}.tools{gap:3px}.tools button{min-width:34px;height:36px}}

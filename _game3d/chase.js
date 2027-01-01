@@ -1374,6 +1374,7 @@ function show(title, caption, body, actionName) {
 }
 function finish(type) {
   mode = 'over'
+  window.kgBoard?.finish(points)
   syncSound()
   sound(160, 24, 0.6, 0.5, 'sawtooth')
   sound(91, 27, 0.46, 0.42, 'triangle', 0.12)
@@ -1440,6 +1441,7 @@ function setView(game) {
   $('power').hidden = true
 }
 function start() {
+  window.kgBoard?.start()
   panel.close()
   initSound()
   clear()
@@ -1454,6 +1456,7 @@ function start() {
   prev = performance.now()
 }
 function home() {
+  window.kgBoard?.reset()
   panel.close()
   mode = 'home'
   clear()
@@ -1507,7 +1510,7 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('blur', pause)
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return
+  if (e.repeat || $('ranks')?.open) return
   if (e.code === 'KeyP' || (e.code === 'Escape' && !panel.open)) {
     if (mode === 'play') pause()
     else if (mode === 'pause') resume()
