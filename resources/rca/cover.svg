@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330">
+<defs>
+<pattern id="p" width="22" height="22" patternUnits="userSpaceOnUse"><circle fill="#42493b" cx="11" cy="11" r="1.2"/></pattern>
+<linearGradient id="g" x2=".85" y2="1"><stop stop-color="#f0ffa9"/><stop offset="1" stop-color="#b8eb36"/></linearGradient>
+</defs>
+<rect width="600" height="330" fill="#121510"/><rect width="600" height="330" fill="url(#p)"/>
+<g stroke="#a6ba71" fill="#191e14" stroke-width="3">
+<path d="M90 103H201L263 165 201 227H90M263 165H90" fill="none"/>
+<circle cx="90" cy="103" r="15"/><circle cx="90" cy="165" r="15"/><circle cx="90" cy="227" r="15"/>
+</g>
+<g transform="translate(263 44) rotate(6 100 120)">
+<path fill="url(#g)" d="M16 0h133l51 51v173q0 16-16 16H16q-16 0-16-16V16Q0 0 16 0"/>
+<path d="M149 0v51h51" fill="#7a982a"/>
+<g fill="#171b10"><text x="24" y="73" font-family="Arial,sans-serif" font-size="48" letter-spacing="-2" font-weight="bold">RCA</text>
+<path d="M26 99h144v6H26zm0 26h130v6H26zm0 26h93v6H26zm0 26h133v6H26zm0 26h95v6H26z"/></g></g>
+<g stroke-linecap="round"><path d="M453 210l62 65" stroke="#080a06" stroke-width="29"/><path d="M453 210l62 65" stroke="#f5f6ef" stroke-width="19"/>
+<circle cx="417" cy="176" r="58" fill="#10140c" stroke="#080a06" stroke-width="19"/><circle cx="417" cy="176" r="58" fill="none" stroke="#f5f6ef" stroke-width="10"/>
+<path d="M389 175l20 20 35-41" fill="none" stroke="#d5fb53" stroke-width="9"/></g></svg>

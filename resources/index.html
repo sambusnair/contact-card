@@ -28,6 +28,15 @@ section h2 a{color:var(--ink)}
 <nav aria-label="Main"><a href="/portfolio.html">Portfolio</a><a href="/blog/">My Blog</a><a href="/resources/" aria-current="page">Resources</a></nav></header>
 <main>
 <h1>Resources<span>.</span></h1>
+<section style="--accent:#d5fb53">
+<a href="/resources/rca/"><img src="/resources/rca/cover.svg" alt="Open the RCA Creator"></a>
+<div>
+<div class="label">Incident management</div>
+<h2><a href="/resources/rca/">RCA Creator</a></h2>
+<p>Upload a ticket or paste your notes. Build a root cause analysis, check the evidence and export an editable Word report. Ticket details stay in your browser.</p>
+<div class="links"><a href="/resources/rca/">Create an RCA →</a><a href="/resources/rca/#example">Try an example</a></div>
+</div>
+</section>
 {% assign lessons = site.posts | where_exp: "post", "post.lesson" | sort: 'lesson' | reverse %}
 {% for item in lessons %}
 <section style="--accent:{% if item.lesson == 'metrics' %}#ffda36{% else %}var(--lime){% endif %}">

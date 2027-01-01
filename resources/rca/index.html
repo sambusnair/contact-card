@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>RCA Creator · Sambu S Nair</title>
+<meta name="description" content="Turn an incident ticket into an editable root cause analysis with a timeline, evidence checks, five whys and follow-up actions. Runs locally in your browser.">
+<link rel="stylesheet" href="/blog/blog.css?v=2">
+<link rel="stylesheet" href="style.css">
+<script defer src="office.js"></script>
+<script defer src="analysis.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="bar"><a href="/portfolio.html" class="brand" aria-label="Portfolio"><img src="/ssn-monogram.png" alt="SSN" width="76" height="76"></a>
+<nav aria-label="Main"><a href="/portfolio.html">Portfolio</a><a href="/blog/">My Blog</a><a href="/resources/" aria-current="true">Resources</a></nav></header>
+<main>
+<div id="intro">
+<a class="label" href="/resources/">← Resources</a>
+<h1>RCA <span>Creator</span></h1>
+<p>Turn an incident ticket into a root cause analysis. Review the findings, assign follow-up actions and export the report.</p>
+</div>
+<noscript>Enable JavaScript to process your ticket on this device.</noscript>
+<section id="intake" aria-label="Ticket details">
+<div class="split">
+<div>
+<div class="row"><h2>Ticket details</h2><button class="sub" id="sample">Try an example</button></div>
+<button id="drop">
+<svg viewBox="0 0 32 32" width="32" height="32" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21V4m-7 7 7-7 7 7M4 20v5a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-5"/></svg>
+<b>Upload a ticket</b> or drop a file here
+<span>TXT, MD, CSV, TSV, XLSX, JSON or DOCX · Up to 2 MB</span>
+</button>
+<input id="file" type="file" accept=".txt,.md,.csv,.tsv,.xlsx,.json,.docx" hidden>
+<div id="pick" hidden><label for="record">Select one incident</label><select id="record"></select></div>
+<label for="source">Or paste the ticket and work notes</label>
+<textarea id="source" rows="8" maxlength="80000" placeholder="Number: INC0012345&#10;Short description: Users cannot connect to VPN&#10;Impact: …&#10;Work notes: …&#10;Resolution notes: …&#10;Root cause: …" spellcheck="false" autocomplete="off"></textarea>
+<div id="status" role="status"></div>
+<div class="actions"><button id="create" class="primary">Create RCA →</button><button id="clear">Clear all</button></div>
+</div>
+<aside>
+<div class="label">Inside the report</div>
+<ol>
+<li><b>Incident summary</b><span>Impact, timeline and recovery</span></li>
+<li><b>Cause and evidence</b><span>Reported findings, open questions and five whys</span></li>
+<li><b>Action plan</b><span>Corrective and preventive actions, owners and due dates</span></li>
+</ol>
+<h3>Keep ticket data private</h3>
+<p>Processing runs in this tab. This tool doesn’t send or save your ticket. Remove passwords, personal data and confidential details before use. Review downloads before sharing.</p>
+<details><summary>How to prepare your file</summary>
+<p>Use one ticket per row with column headings on the first worksheet. For JSON, use a ticket object, an array or a ServiceNow result export. For text or Word, put each field on a separate line. Use dates with a time zone where possible.</p>
+<p>Use UTF-8 text or paste text from a PDF. Images, attachments, encrypted documents and formulas aren’t analysed. Limit each ticket to 80,000 characters.</p>
+</details>
+</aside></div>
+</section>
+<section id="review" hidden>
+<div class="row"><button id="back">← Ticket details</button><button id="discard">Clear all</button></div>
+<div class="row"><h2 id="reporttitle" tabindex="-1">Root cause analysis</h2><span class="badge">Draft for review</span></div>
+<p id="message"></p>
+<p>This rule-based draft is editable. Check the extracted facts and suggested actions with the incident owner. Export before leaving this page.</p>
+<details id="evidence"><summary>Review original ticket</summary><pre id="original"></pre></details>
+<div id="shortcuts" class="actions" role="navigation" aria-label="Report sections"></div>
+<div id="fields"></div>
+<div class="actions"><button class="primary" id="word">Download Word</button><button id="print">Print / Save PDF</button><button id="copy">Copy report</button></div>
+<p id="feedback" role="status"></p>
+</section>
+<article id="paper"></article>
+</main>
+<footer><span>Sambu S Nair</span><a href="/resources/">All resources →</a></footer>
+</body></html>
