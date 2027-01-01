@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 286" font-family="Arial, sans-serif" role="img">
+<title>Training versus inference</title>
+<rect x="0" y="0" width="560" height="286" fill="#111510" rx="14"/>
+<text x="23" y="42" font-size="18" fill="#d5fb53" font-weight="700" text-anchor="start">TRAINING</text>
+<rect x="24" y="66" width="120" height="58" fill="#303a31" rx="8"/>
+<text x="84" y="102" font-size="20" fill="#f4f7f3" font-weight="700" text-anchor="middle">Predict</text>
+<rect x="182" y="66" width="149" height="58" fill="#303a31" rx="8"/>
+<text x="256" y="102" font-size="20" fill="#f4f7f3" font-weight="700" text-anchor="middle">Measure loss</text>
+<rect x="366" y="66" width="170" height="58" fill="#303a31" rx="8"/>
+<text x="451" y="102" font-size="20" fill="#f4f7f3" font-weight="700" text-anchor="middle">Adjust weights</text>
+<path d="M146 95h29l-7 -7m7 7l-7 7M333 95h26l-7 -7m7 7l-7 7M451 124v28H84v-21l-6 6m6 -6l6 6" stroke="#d5fb53" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="203" y="136" width="139" height="28" fill="#111510" rx="8"/>
+<text x="272" y="158" font-size="18" fill="#d5fb53" font-weight="500" text-anchor="middle">Next example</text>
+<text x="23" y="201" font-size="18" fill="#a1dbf7" font-weight="700" text-anchor="start">INFERENCE</text>
+<text x="24" y="249" font-size="20" fill="#f4f7f3" font-weight="500" text-anchor="start">New text</text>
+<path d="M113 242h43l-7 -7m7 7l-7 7M377 242h42l-7 -7m7 7l-7 7" stroke="#a1dbf7" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="165" y="218" width="204" height="48" fill="#303a31" rx="8"/>
+<text x="267" y="249" font-size="20" fill="#a1dbf7" font-weight="700" text-anchor="middle">Fixed weights</text>
+<text x="429" y="249" font-size="20" fill="#f4f7f3" font-weight="500" text-anchor="start">Prediction</text>
+</svg>

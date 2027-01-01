@@ -1,0 +1,10 @@
+<section class="lab" id="weight-lab" aria-labelledby="weight-title" markdown="0">
+<p class="kicker">Try it · 02</p>
+<h3 id="weight-title">Which team gets the ticket?</h3>
+<label><input type="checkbox" id="devices"> Multiple devices affected <b>× 3</b></label>
+<label><input type="checkbox" id="urgent" checked> A call is about to start <b id="urgency-value">× 1</b></label>
+<label for="urgency">Weight given to urgency</label>
+<input type="range" min="0" max="5" value="1" step="1" id="urgency">
+<div class="result" aria-live="polite"><div id="formula"></div><strong id="team"></strong></div>
+<small>Bias = −2. A positive score goes to the network team. Otherwise, desktop support checks first. Move the slider past 2 and watch what happens to a single laptop.</small>
+</section>

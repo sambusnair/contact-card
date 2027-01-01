@@ -1,0 +1,15 @@
+<section class="lab" id="memory-lab" aria-labelledby="memory-title" markdown="0">
+<p class="kicker">Try it · 03</p>
+<h3 id="memory-title">Will the weights fit?</h3>
+<div class="controls">
+<label>Model size<select id="billions"><option value="1" >1B</option><option value="3" >3B</option><option value="7" >7B</option><option value="8" >8B</option><option value="14" selected>14B</option><option value="32" >32B</option><option value="70" >70B</option></select></label>
+<label>Bits per weight<select id="depth"><option value="4">4 bits</option><option value="8">8 bits</option><option value="16">16 bits</option><option value="32">32 bits</option></select></label>
+<label>Memory<select id="capacity"><option value="8" >8 GB</option><option value="12" >12 GB</option><option value="16" selected>16 GB</option><option value="24" >24 GB</option><option value="32" >32 GB</option><option value="48" >48 GB</option><option value="64" >64 GB</option></select></label>
+</div>
+<div class="result" aria-live="polite">
+<strong id="total"></strong>
+<div class="track" aria-hidden="true"><i id="memory-bar"></i></div>
+<span id="headroom"></span>
+</div>
+<small>Decimal GB for comparison. This estimate excludes the cache, buffers and quantisation metadata. A real file can use more bits per parameter.</small>
+</section>

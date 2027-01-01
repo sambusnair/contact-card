@@ -9,6 +9,10 @@
   {% if page.admin %}<meta name="robots" content="noindex">{% endif %}
   {% if page.cover %}<meta property="og:image" content="{{ page.cover | absolute_url | escape }}">{% endif %}
   <link rel="stylesheet" href="/blog/blog.css">
+  {% if page.lesson == 'ai' %}
+  <link rel="stylesheet" href="/blog/ai/lesson.css">
+  <script defer src="/blog/ai/lesson.js"></script>
+  {% endif %}
 </head>
 <body>
   <header class="bar">

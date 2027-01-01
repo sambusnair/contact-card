@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 285" font-family="Arial, sans-serif" role="img">
+<title>Raw weight storage for 14 billion parameters</title>
+<rect x="0" y="0" width="560" height="285" fill="#111510" rx="14"/>
+<text x="21" y="39" font-size="18" fill="#d5fb53" font-weight="700" text-anchor="start">14 BILLION PARAMETERS</text>
+<text x="22" y="93" font-size="21" fill="#f4f7f3" font-weight="500" text-anchor="start">32 bits</text>
+<rect x="110" y="70" width="320" height="28" fill="#303a31" rx="5"/>
+<rect x="110" y="70" width="320" height="28" fill="#a1dbf7" rx="5"/>
+<text x="535" y="93" font-size="23" fill="#f4f7f3" font-weight="700" text-anchor="end">56 GB</text>
+<text x="22" y="144" font-size="21" fill="#f4f7f3" font-weight="500" text-anchor="start">16 bits</text>
+<rect x="110" y="121" width="320" height="28" fill="#303a31" rx="5"/>
+<rect x="110" y="121" width="160" height="28" fill="#a1dbf7" rx="5"/>
+<text x="535" y="144" font-size="23" fill="#f4f7f3" font-weight="700" text-anchor="end">28 GB</text>
+<text x="22" y="195" font-size="21" fill="#f4f7f3" font-weight="500" text-anchor="start">8 bits</text>
+<rect x="110" y="172" width="320" height="28" fill="#303a31" rx="5"/>
+<rect x="110" y="172" width="80" height="28" fill="#a1dbf7" rx="5"/>
+<text x="535" y="195" font-size="23" fill="#f4f7f3" font-weight="700" text-anchor="end">14 GB</text>
+<text x="22" y="246" font-size="21" fill="#f4f7f3" font-weight="500" text-anchor="start">4 bits</text>
+<rect x="110" y="223" width="320" height="28" fill="#303a31" rx="5"/>
+<rect x="110" y="223" width="40" height="28" fill="#d5fb53" rx="5"/>
+<text x="535" y="246" font-size="23" fill="#d5fb53" font-weight="700" text-anchor="end">7 GB</text>
+</svg>
