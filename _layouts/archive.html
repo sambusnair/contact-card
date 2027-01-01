@@ -1,0 +1,42 @@
+---
+layout: blog
+---
+{% assign posts = site.posts %}
+{% if page.topic %}{% assign posts = site.posts | where: 'topic', page.topic %}{% endif %}
+<section class="mast">
+  <div class="label">Sambu S Nair &nbsp; / &nbsp; {% if page.topic %}My Blog{% else %}Journal{% endif %}</div>
+  <h1>{{ page.title }}<span>.</span></h1>
+  <svg class="art" viewBox="0 0 400 220" fill="none" aria-hidden="true">
+    {% if page.topic == 'personal' %}
+      <circle cx="265" cy="74" r="33" fill="currentColor"/>
+      {% for i in (0..16) %}
+        <path d="M0 152Q65 144 126 85T246 112T400 61" stroke="currentColor" transform="translate(0 {{ i | times: 6 }})" opacity="{{ 18 | minus: i | times: 0.053 }}"/>
+      {% endfor %}
+    {% else %}
+      {% for i in (0..15) %}
+        <rect x="123" y="33" width="154" height="154" rx="21" stroke="currentColor" transform="rotate({{ i | times: 5 }} 200 110)" opacity="{{ i | plus: 3 | times: 0.051 }}"/>
+      {% endfor %}
+      <path d="m174 97 14 13-14 13m24 0h24" stroke="currentColor" stroke-width="4"/>
+    {% endif %}
+  </svg>
+</section>
+<section aria-label="Posts">
+{% for post in posts %}
+  <a class="story" href="{{ post.url | escape }}">
+    {% if post.cover %}<img src="{{ post.cover | escape }}" alt="{{ post.cover_alt | escape }}" loading="lazy">{% endif %}
+    <div>
+      <div class="meta">{{ post.topic | capitalize }} &nbsp; / &nbsp; <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time></div>
+      <h2>{{ post.title | escape }}</h2>
+      <p>{{ post.summary | default: post.excerpt | strip_html | normalize_whitespace | truncate: 170 | escape }}</p>
+    </div>
+    <span class="arrow" aria-hidden="true">↗</span>
+  </a>
+{% else %}
+  <div class="empty">
+    <h2>No posts yet.</h2>
+    {% if page.topic == 'technology' %}<a href="/blog/personal/">Explore Personal →</a>
+    {% elsif page.topic == 'personal' %}<a href="/blog/technology/">Explore Technology →</a>
+    {% else %}<p>New stories will appear here.</p>{% endif %}
+  </div>
+{% endfor %}
+</section>

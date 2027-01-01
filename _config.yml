@@ -1,0 +1,9 @@
+timezone: Asia/Kolkata
+permalink: /blog/:year-:month-:day-:title/
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: article
+      topic: technology

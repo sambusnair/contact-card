@@ -1,0 +1,46 @@
+settings:
+  site:
+    url: https://sambusnair.online
+  content:
+    merge: true
+media:
+  input: blog/photos
+  output: /blog/photos
+  extensions: [jpg, jpeg, webp, png, avif]
+  rename: safe
+  maxsize: 5MB
+content:
+  - name: posts
+    label: Blog posts
+    type: collection
+    path: _posts
+    filename: '{year}-{month}-{day}-{primary}.md'
+    site:
+      path: /blog/{basename}/
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: topic
+        label: Section
+        type: select
+        required: true
+        default: technology
+        options:
+          values:
+            - { value: technology, label: Technology }
+            - { value: personal, label: Personal }
+      - { name: summary, label: Short introduction, type: text }
+      - { name: cover, label: Cover photo, type: image }
+      - { name: cover_alt, label: Photo description, type: string }
+      - name: body
+        label: Post
+        type: rich-text
+        required: true
+        options:
+          preserve:
+            - { start: '{{', end: '}}' }
+            - { start: '{%', end: '%}' }
+      - name: published
+        label: Publish on the blog
+        type: boolean
+        default: false
+        description: "Turn on and save to publish. All saved files and photo uploads are public on GitHub, even when this is off."

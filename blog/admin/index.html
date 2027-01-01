@@ -1,0 +1,37 @@
+---
+layout: blog
+title: Blog admin
+admin: true
+---
+<section class="reading admin">
+  <a class="label" href="/blog/">← My Blog</a>
+  <h1>Blog admin<span>.</span></h1>
+  <p>Write, add photos or update a post in Pages CMS. Sign in with GitHub and select <strong>sambusnair/contact-card</strong> on the <strong>main</strong> branch. Only authorized editors can save changes.</p>
+  <a class="button" href="https://app.pagescms.org/github/sambusnair/contact-card" target="_blank" rel="noopener noreferrer">Open editor ↗</a>
+  <h2>Publish a post</h2>
+  <ol>
+    <li>Open <strong>Blog posts</strong>. Create a new entry or select one to edit.</li>
+    <li>Choose <strong>Technology</strong> or <strong>Personal</strong>. Add a cover photo or insert photos in the text. Compressed WebP or JPEG files keep the site small.</li>
+    <li>Turn on <strong>Publish on the blog</strong> and save. GitHub Pages rebuilds automatically.</li>
+  </ol>
+  <p><strong>This repository is public.</strong> Saved drafts, past revisions and uploaded photos can be viewed on GitHub even when a post is hidden on the blog.</p>
+  <details>
+    <summary>Write directly on GitHub</summary>
+    <p>With repository write access, you can publish without Pages CMS.</p>
+    <ol>
+      <li><a href="https://github.com/sambusnair/contact-card/upload/main/blog/photos" target="_blank" rel="noopener">Upload photos ↗</a> and commit them first. Use short filenames without spaces.</li>
+      <li><a href="https://github.com/sambusnair/contact-card/new/main/_posts" target="_blank" rel="noopener">Create a post ↗</a> in <code>_posts</code>. Name it <code>YYYY-MM-DD-post-title.md</code> using today's date and a unique title.</li>
+      <li>Copy the template below, change the title and set <code>topic</code> to <code>technology</code> or <code>personal</code>. Replace the example image line or remove it. Commit to <code>main</code> to publish.</li>
+    </ol>
+    <pre>---
+title: "My post title"
+topic: technology
+published: true
+---
+
+Write your story here.
+
+![Describe the photo](/blog/photos/example.jpg)</pre>
+    <p>To edit a post, <a href="https://github.com/sambusnair/contact-card/tree/main/_posts" target="_blank" rel="noopener">open its file ↗</a>, choose the pencil icon and commit your changes.</p>
+  </details>
+</section>

@@ -1,0 +1,11 @@
+---
+layout: blog
+---
+<article class="reading">
+  <a class="label" href="/blog/{{ page.topic | escape }}/">← {{ page.topic | capitalize | escape }}</a>
+  <h1>{{ page.title | escape }}</h1>
+  <p class="meta">Sambu S Nair &nbsp; / &nbsp; <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d %b %Y" }}</time></p>
+  {% if page.cover %}<img class="cover" src="{{ page.cover | escape }}" alt="{{ page.cover_alt | escape }}">{% endif %}
+  <div class="prose">{{ content }}</div>
+  <a class="return" href="/blog/{{ page.topic | escape }}/">← Back to {{ page.topic | capitalize | escape }}</a>
+</article>
