@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="Resume layout with experience, skills and an update prompt">
+<defs>
+<linearGradient id="ground" x2="1" y2="1"><stop stop-color="#344431"/><stop offset="1" stop-color="#101613"/></linearGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="#ebfad7" opacity=".13"/></pattern>
+</defs>
+<rect width="960" height="560" fill="url(#ground)"/><rect width="960" height="560" fill="url(#grid)"/>
+<g font-family="Arial,sans-serif">
+<g transform="rotate(-7,280,285)">
+<rect x="107" y="55" width="380" height="480" rx="12" fill="#0c1716" opacity=".48"/>
+<rect x="103" y="44" width="380" height="480" rx="12" fill="#fbfcf5"/>
+<text x="139" y="116" font-weight="bold" font-size="38" fill="#172925">Maya Joseph</text>
+<text x="139" y="154" font-size="23" fill="#226656">Service Delivery Lead</text>
+<path stroke="#8b9e96" stroke-width="8" d="M139 188h294m-294 19h241m-241 89h302m-302 19h223m-223 27h265m-265 19h200m-200 89h242m-242 19h172"/>
+<g font-size="17" letter-spacing="2" font-weight="bold" fill="#226656"><text x="139" y="260">EXPERIENCE</text><text x="139" y="417">SKILLS</text></g>
+<path d="M139 271h300m-300 157h300" stroke="#226656" stroke-width="2"/>
+</g>
+<rect x="392" y="215" width="500" height="151" rx="26" fill="#101810" stroke="#799473" stroke-width="2"/>
+<text x="428" y="270" fill="#d5fb53" font-size="19" font-weight="bold" letter-spacing="3">UPDATE</text>
+<text x="427" y="324" fill="white" font-size="29">I now lead a team of 12.</text>
+<circle cx="836" cy="292" r="32" fill="#d5fb53"/>
+<path d="M836 306v-28m-13 13 13-13 13 13" fill="none" stroke="#132710" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

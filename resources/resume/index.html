@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a09">
+<meta name="description" content="Import an old resume, describe what changed and make an editable, single-column A4 resume. Preview and export a PDF on your device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; worker-src 'self'">
+<title>Resume builder · Sambu S Nair</title>
+<link rel="stylesheet" href="/blog/blog.css?v=2">
+<link rel="stylesheet" href="style.css">
+<script defer src="../rca/office.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="/" aria-label="Home"><img alt="SSN" width="76" height="76" src="/ssn-monogram.png"></a>
+<nav><a href="/resources/">Resources</a><a href="/blog/">My blog</a><a href="/feedback/">Feedback ↗</a></nav></header>
+<main>
+<div class="intro"><div><div class="label">Career tools</div><h1>Resume builder<span>.</span></h1>
+<p>Start with your old resume or a blank page. Tell us what changed, review each edit and download a PDF.</p></div>
+<div class="local">Files stay in this tab<br><small>No sign-in or automatic uploads</small></div></div>
+<noscript>Enable JavaScript to read documents and create your PDF.</noscript>
+<div class="workspace">
+<div class="editor">
+<section id="drop">
+<div class="row"><h2>Bring your resume</h2><button class="link" id="sample">Try example</button></div>
+<p>Drop a text-based PDF, DOCX or TXT file here. Up to 10 MB. Processed on your device.</p>
+<input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+<div class="actions"><button class="primary" id="pick">Choose file ↑</button><button id="paste">Paste text</button><button id="start">Start blank</button></div>
+<div id="sourcePanel" hidden>
+<label for="source">Review the extracted text</label>
+<small>Check reading order, dates and contact details, especially for columns or headers. For scans, paste the text manually.</small>
+<textarea id="source" rows="9" spellcheck="false"></textarea>
+<div class="actions"><button id="build" class="primary">Build draft</button><button id="cancelSource">Cancel</button></div></div>
+<div role="status" id="importStatus"></div>
+</section>
+<section id="updates">
+<h2>What’s changed?</h2>
+<p>Write one update per line in English. The local editor recognises common changes to jobs, skills and contact details.</p>
+<label for="prompt" class="hiddenLabel">Describe your updates</label>
+<textarea id="prompt" rows="5" placeholder="I joined Acme as a Project Manager in June 2025.&#10;I lead a team of 12.&#10;Add Jira and SQL to my skills." maxlength="6000"></textarea>
+<div class="actions"><button class="primary" id="propose">Review changes →</button><button id="examples">Insert example</button></div>
+<details class="help"><summary>More ways to update your resume</summary>
+<p>Try “My email is alex@example.com”, “Change my location to Kochi”, “Remove Excel from my skills”, “Replace Analyst with Senior Analyst” or “Add ITIL 4 Foundation to my certifications”.</p>
+<p>New achievement bullets go with the first role. Check your previous job’s end date when adding a new one. For tailored rewrites, use the optional ChatGPT step below.</p></details>
+<div id="promptStatus" role="status"></div>
+</section>
+<section>
+<details id="ai"><summary>Rewrite with ChatGPT ↗ <small>Optional · use your own account</small></summary>
+<p>For open-ended requests, describe the result above. You can also paste the job description below. Prepare a prompt, review it and copy it into a new chat. Paste the reply here for review.</p>
+<label for="target">Target job or job description</label><textarea id="target" rows="3" placeholder="Service delivery manager, vendor governance and workplace services"></textarea>
+<button id="prepare">Prepare prompt</button>
+<div hidden id="handoff">
+<label for="bundle">Check what you’ll share</label>
+<small>Name and contact fields are omitted. Remove any other private details from the text, including your instructions. Only share information you’re authorised to share.</small>
+<textarea id="bundle" rows="7" spellcheck="false"></textarea>
+<div class="actions"><button id="copy" class="primary">Copy prompt</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a></div>
+<div role="status" id="copyStatus"></div>
+<label for="answer">Paste the complete reply</label>
+<textarea id="answer" rows="6" placeholder="Paste the section headings and revised text"></textarea>
+<button id="acceptAI">Review rewrite</button>
+<div role="status" id="aiStatus"></div></div></details>
+</section>
+<section id="details">
+<div class="row"><h2>Edit details</h2><button id="undo" class="link" disabled>Undo last change</button></div>
+<small>Use a blank line between jobs and start each bullet with a dash. Empty sections stay off the PDF.</small>
+<div id="fields"></div>
+</section>
+<section><div class="row"><h2>Resume checks</h2><small id="count"></small></div><ul id="checks"></ul></section>
+<div class="row"><button id="clear">Clear all</button><small>Download before leaving. Drafts aren’t saved.</small></div>
+</div>
+<div id="preview">
+<div class="toolbar"><div class="row"><h2>Preview</h2><small id="pages"></small></div>
+<div class="actions"><select id="theme" aria-label="Template"><option value="modern">Modern</option><option value="classic">Classic</option><option value="mono">Minimal</option></select>
+<label class="compact"><input id="compact" type="checkbox"> Compact</label>
+<button id="download" class="primary">Download PDF ↓</button><button id="print">Print</button></div>
+<div id="exportStatus" role="status"></div></div>
+<div id="paper" aria-label="Resume preview"></div>
+<a class="returnEdit" href="#details">Edit details ↑</a>
+</div>
+</div>
+<a class="mobile" href="#preview">Preview &amp; PDF ↓</a>
+</main>
+<footer><span>Sambu S Nair</span><a href="/resources/">All resources →</a></footer>
+<dialog id="dialog" aria-labelledby="reviewTitle">
+<h2 id="reviewTitle">Review changes</h2>
+<div id="diff"></div>
+<div class="actions"><button id="confirm" class="primary">Apply changes</button><button id="cancel">Cancel</button></div>
+</dialog>
+</body></html>
