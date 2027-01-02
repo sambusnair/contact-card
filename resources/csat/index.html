@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/blog/blog.css?v=2" />
     <link rel="stylesheet" href="../tools.css" />
     <script defer src="../lib/xlsx.js"></script>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=2"></script>
   <style>
         .metric:nth-child(2) b {color:var(--red)}
         .summary {margin:18px 0}
@@ -88,7 +88,7 @@
       <details class="help">
         <summary>File requirements, scoring and privacy</summary>
         <p>
-          Use one row per survey. Include a rating (1–5, CSAT/DSAT or Yes/No) and a Feedback, Comments or Remarks column. You can select the sheet, header row, scale and columns after importing. Ticket ID and existing category are optional. If you have only comments, choose the separate text estimate. English keyword rules can miss context, mixed opinions or sarcasm.</p>
+          Use one row per survey. Include a rating (1–5, CSAT/DSAT or Yes/No) and a Feedback, Comments or Remarks column. You can select the sheet, header row, scale and columns after importing. Ticket ID and existing category are optional. The analyser looks for themes in the comments first. To compare service areas instead, select the export’s category column under Issue categories. If you have only comments, choose the separate text estimate. English keyword rules can miss context, mixed opinions or sarcasm.</p>
         <p>For a 1–5 scale, ratings 4 and 5 count as CSAT, 3 is neutral, and 1 and 2 count as DSAT. Labels such as “Very satisfied”, “Dissatisfied”, “CSAT”, “DSAT”, “Yes” and “No” are also recognised. For a 0–1 export choose the binary scale. Check that the thresholds match your survey.</p>
         <p>Use authorised exports only. This tab reads the file locally. Reports include verbatim comments and may contain personal data. Clear results when finished.
         </p>

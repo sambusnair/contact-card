@@ -1,14 +1,16 @@
 export const clean = value => String(value ?? '').trim()
 const norm = v => clean(v).toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
 const headers = [
-  /^(?:overall )?(?:c ?sat(?: rating| score| result| response| value| survey)?|c ?sat d ?sat|csat status|satisfaction survey|satisfaction value|customer satisfaction score|customer satisfaction rating|survey result|rating value|response value|response|(?:customer |user |overall )?satisfaction(?: level| rating| score| response)?|(?:survey |service |customer |feedback |overall )?(?:score|rating)|stars|sentiment|result|satisfied)$|how satisfied|rate your (?:experience|satisfaction)/,
+  /^(?:overall )?(?:c ?sat(?: rating| score| result| response| value| survey)?|c ?sat d ?sat|csat status|satisfaction survey|satisfaction value|customer satisfaction score|customer satisfaction rating|survey result|rating value|response value|response|survey response|satisfaction response|satisfaction score|customer rating|(?:customer |user |overall )?satisfaction(?: level| rating| score| response)?|(?:survey |service |customer |feedback |overall )?(?:score|rating)|stars|sentiment|result|satisfied)$|how satisfied|rate your (?:experience|satisfaction)/,
   /feedback|comments?|remarks?|verbatim|suggestions?|improve|reason|free text|additional information|tell us|description/,
   /^(?:number|ticket|task|incident|case|request|reference|ref|id|ticket number|incident number|task number|(?:ticket|incident|case|survey|response|request) id)$/,
-  /^(?:issue |ticket |service |feedback )?(?:category|sub category|subcategory|theme|topic)$/
+  /^(?:primary |issue |ticket |service |feedback )?(?:category|sub category|subcategory|theme|topic)$/
 ]
 export function mapping(row) {
   const names = Array.from(row,norm)
   const result = headers.map(re=>names.findIndex(v=>re.test(v)))
+  const rating = names.findIndex(v=>/^(?:(?:overall |customer )?satisfaction(?: rating| score)?|c ?sat(?: d ?sat| rating| score)?|rating)$/.test(v))
+  if(rating>=0)result[0]=rating
   const explicit = names.findIndex(v=>/^(?:feedback(?: statements?| text| comments?)?|comments?|verbatim|customer (?:comments?|feedback)|remarks?)$/.test(v))
   if(explicit>=0)result[1]=explicit
   if(result[1]===result[0]||result[1]===result[3])result[1]=names.findIndex((v,i)=>i!==result[0]&&i!==result[3]&&headers[1].test(v))
@@ -69,6 +71,7 @@ const themes=[
 export const categories=[...themes.map(t=>t[0]),'Other','No comment']
 function sentiment(s){
   if(!s)return U
+  if(labels.has(s))return labels.get(s)
   if(/^(neutral|average|ok|okay|fair|neither satisfied nor dissatisfied)$/.test(s))return N
   if(/\b(?:not bad|not poor|no issues?|no problems?|no delays?|not too long|no complaints?)\b/.test(s))return U
   const negative=/\b(not (?:very |at all )?(?:good|happy|satisfied|helpful|great|quick|solved|resolved|working|fixed)|unhappy|dissatisfied|unsatisfied|poor|terrible|frustrat(?:ed|ing)|disappointed|bad|awful|useless|worst|unhelpful|rude|slow|delay(?:ed|s)?|unresolved|too long|(?:never|nobody|no one) (?:called|resolved|replied|responded)|no (?:help|response|updates?|call ?back|reply|resolution)|still (?:broken|waiting|not)|closed without|waste of time|didnt (?:work|help)|pathetic)\b/

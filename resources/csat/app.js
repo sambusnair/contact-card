@@ -1,5 +1,5 @@
 import { $, esc, fmt, pct, metric, select, pager, init } from '../tools.js'
-import { clean, mapping, headerIndex, scales, outcomes, rated, classify, categories, summarise } from './model.js'
+import { clean, mapping, headerIndex, scales, outcomes, rated, classify, categories, summarise } from './model.js?v=2'
 
 const example=[
   ['Ticket','Rating','Feedback statements','Category'],
@@ -173,10 +173,17 @@ init(async files=>{
   $('name').textContent=file?file.name:'Service desk survey · 18 example responses'
   $('info').textContent='Check the worksheet, header and rating scale before reporting. Each non-empty data row counts once, including repeated ticket IDs. Changing a setting resets manual category edits.'
   $('controls').innerHTML=select('sheet','Worksheet',sheets.map((s,i)=>[i,s]))+'<div class="row" id="mapping" style="align-items:end;max-width:100%"></div>'
+  const reportBook=['Overview','Issue categories','Responses'].every(name=>sheets.includes(name)) &&
+    wb.Sheets.Responses.A1?.v==='Source row' && wb.Sheets.Responses.E1?.v==='Feedback'
+  if(reportBook)$('sheet').value=sheets.indexOf('Responses')
   function changeSheet(){
     reset()
     const sheetName=sheets[number('sheet')]
     $('mapping').replaceChildren()
+    if(reportBook && sheetName!=='Responses'){
+      reset('This sheet contains summary totals. Select Responses to analyse individual surveys.')
+      return
+    }
     let grid
     try{grid=unpack(wb.Sheets[sheetName])}catch(e){reset(e.message);return}
     if(grid.length<2){reset('Choose a worksheet with headings and data rows.');return}
@@ -190,8 +197,16 @@ init(async files=>{
       const cols=Array.from({length:width},(_,i)=>[i,XLSX.utils.encode_col(i)+' · '+(clean(grid[h][i])||'Untitled').slice(0,100)])
       const ids=['rating','comment','ref','existing']
       const guessed=mapping(grid[h])
+      // Prefer feedback themes over the ticket's service or product classification.
+      if(guessed[1]>=0)guessed[3]=-1
       $('fields').innerHTML=ids.map((id,i)=>select(id,['Rating','Feedback statements','Ticket ID','Issue categories'][i],[[-1,['Estimate from comments','No comment column','Use row number','Detect from comments'][i]],...cols])).join('')+select('scale','Rating scale',Object.entries(scales))
       ids.forEach((id,i)=>$(id).value=guessed[i])
+      if(reportBook && h===0){
+        const saved=unpack(wb.Sheets.Overview).find(r=>r[0]==='Scale')?.[1]
+        $('scale').value=Object.keys(scales).find(k=>scales[k]===saved)||'five'
+        if(saved==='Text estimate')$('rating').value=-1
+        if(grid[h][5]==='Primary category')$('existing').value=5
+      }
       function analyse(){
         reset()
         const [rating,comment,ref,existing]=ids.map(number)
@@ -215,7 +230,7 @@ init(async files=>{
           rows.push({i,id:clean(line[ref]),rating:raw,text,result,tone,category:original,original,matches,note})
         }
         if(!rows.length){reset('No responses under this header. Check the sheet and row.');return}
-        if(outside)$('warning').textContent=fmt(outside)+' unrecognised rating(s) excluded. Check the scale and filter by “Check rating” below.'
+        if(outside)$('warning').textContent=fmt(outside)+(outside===1?' unrecognised rating was':' unrecognised ratings were')+' excluded. Check the scale and filter by “Check rating” below.'
         const settings=[['File',$('name').textContent],['Sheet',sheetName],['Header row',h+1],['Scale',estimated?'Text estimate':scales[scale]],...ids.map(id=>[$(id).parentElement.firstChild.textContent,$(id).selectedOptions[0].textContent])]
         review(rows,estimated,settings)
       }
