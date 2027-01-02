@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img">
+<title>16 rated survey responses</title>
+<defs>
+<pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity=".12"/></pattern>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#154b40"/><stop offset="1" stop-color="#101613"/></linearGradient>
+</defs>
+<rect width="960" height="560" fill="url(#bg)"/><rect width="960" height="560" fill="url(#dots)"/>
+<g font-family="Arial,sans-serif"><rect x="64" y="55" width="832" height="450" rx="28" fill="#101e1c" stroke="#42635a" stroke-width="2"/>
+<text x="115" y="133" fill="#ebfff8" font-size="30" font-weight="bold" letter-spacing="4">16 SURVEY RATINGS</text>
+<path d="M115 170H844" stroke="#36544b" stroke-width="2"/>
+<g transform="translate(157,224)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(243,224)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(329,224)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(415,224)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(157,295)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(243,295)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(329,295)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(415,295)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(157,366)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(243,366)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#aaf2a5" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 5Q0 19 11 5" fill="none"/></g>
+<g transform="translate(329,366)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#ffda69" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 9h22" fill="none"/></g>
+<g transform="translate(415,366)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#ffda69" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 9h22" fill="none"/></g>
+<g transform="translate(157,437)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#ffa18a" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 12Q0 0 11 12" fill="none"/></g>
+<g transform="translate(243,437)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#ffa18a" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 12Q0 0 11 12" fill="none"/></g>
+<g transform="translate(329,437)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#ffa18a" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 12Q0 0 11 12" fill="none"/></g>
+<g transform="translate(415,437)" stroke="#122720" stroke-width="5" stroke-linecap="round"><circle r="28" fill="#ffa18a" stroke="none"/><path d="M-9 -7v2M9 -7v2M-11 12Q0 0 11 12" fill="none"/></g>
+<g transform="translate(520 245)" fill="#aaf2a5"><text font-size="29">CSAT</text><text x="322" text-anchor="end" font-size="40" font-weight="bold">62.5%</text></g><g transform="translate(520 332)" fill="#ffda69"><text font-size="29">Neutral</text><text x="322" text-anchor="end" font-size="40" font-weight="bold">12.5%</text></g><g transform="translate(520 419)" fill="#ffa18a"><text font-size="29">DSAT</text><text x="322" text-anchor="end" font-size="40" font-weight="bold">25%</text></g></g></svg>

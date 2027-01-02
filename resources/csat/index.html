@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    />
+    <title>CSAT feedback analyser · Sambu S Nair</title>
+    <link rel="stylesheet" href="/blog/blog.css?v=2" />
+    <link rel="stylesheet" href="../tools.css" />
+    <script defer src="../lib/xlsx.js"></script>
+    <script type="module" src="./app.js"></script>
+  <style>
+        .metric:nth-child(2) b {color:var(--red)}
+        .summary {margin:18px 0}
+        #controls select{max-width:min(218px,100%)}
+        .stack{display:flex;height:13px;overflow:hidden;border-radius:8px;background:#30332e;margin:16px 0}
+        .stack i:first-child{background:var(--lime)}.stack i:nth-child(2){background:var(--gold)}.stack i:last-child{background:var(--red)}
+        #list td:first-child{min-width:75px}#list td:nth-child(4){min-width:240px;white-space:pre-wrap}
+        #list td{overflow-wrap:anywhere;max-width:370px}
+        #list select{max-width:208px}
+        .panel{margin:16px 0}
+        #results small{overflow-wrap:anywhere}
+        #name{font-size:1.45rem}
+        .panel h3{margin-bottom:8px}
+        .scroll{max-height:480px}
+        #issues td:last-child{min-width:100px}
+        #issues th{white-space:nowrap}
+        .row select{min-width:0}
+        #results .filters{margin:16px 0;align-items:end}
+        .filters label{flex:1 1 150px}
+        .filters select{width:100%;max-width:none}
+        .filters input{width:100%}
+        #list{scroll-margin-top:18px}
+        #review{font-size:.9rem}
+        .privacy{float:none}
+      </style>
+  </head>
+  <body class="dashboard">
+    <header class="bar">
+      <a class="brand" href="/" aria-label="Portfolio"
+        ><img src="/ssn-monogram.png" width="76" height="76" alt="SSN"
+      /></a>
+      <nav aria-label="Tools">
+        <a href="../">Resources</a
+        ><a href="./" aria-current="page">CSAT</a
+        ><a href="/blog/itil-basics/">ITIL basics</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="label">Service delivery</div>
+        <h1>CSAT feedback analyser<span>.</span></h1>
+        <p>
+          Compare satisfied, neutral and dissatisfied responses. Trace the biggest issues back to the comments behind them.
+        </p>
+      </div>
+      <section id="drop" class="row">
+        <div class="row">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" />
+          </svg>
+          <div>
+            <strong>Drop your survey export here</strong
+            ><small>XLSX, XLS or CSV · One file up to 25 MB</small>
+          </div>
+        </div>
+        <div class="row">
+          <input type="file" id="file" hidden accept=".xlsx,.xls,.csv" /><button
+            class="primary"
+            id="pick"
+          >
+            Choose Excel or CSV</button
+          ><button id="sample">Try example</button>
+        </div>
+      </section>
+      <div class="privacy">Processed in this tab · No survey uploads</div>
+      <details class="help">
+        <summary>File requirements, scoring and privacy</summary>
+        <p>
+          Use one row per survey. Include a rating (1–5, CSAT/DSAT or Yes/No) and a Feedback, Comments or Remarks column. You can select the sheet, header row, scale and columns after importing. Ticket ID and existing category are optional. If you have only comments, choose the separate text estimate. English keyword rules can miss context, mixed opinions or sarcasm.</p>
+        <p>For a 1–5 scale, ratings 4 and 5 count as CSAT, 3 is neutral, and 1 and 2 count as DSAT. Labels such as “Very satisfied”, “Dissatisfied”, “CSAT”, “DSAT”, “Yes” and “No” are also recognised. For a 0–1 export choose the binary scale. Check that the thresholds match your survey.</p>
+        <p>Use authorised exports only. This tab reads the file locally. Reports include verbatim comments and may contain personal data. Clear results when finished.
+        </p>
+      </details>
+      <div id="notice" role="status"></div>
+      <section id="report" hidden>
+        <div class="row between">
+          <div>
+            <div id="source" class="label"></div>
+            <h2 id="name"></h2>
+          </div>
+          <div class="row">
+            <button id="download">Export Excel ↓</button
+            ><button id="clear">Clear</button>
+          </div>
+        </div>
+        <p id="info"></p>
+        <div id="controls" class="row"></div>
+        <div id="warning" role="alert" class="warn"></div><div id="results"></div>
+      </section>
+    </main>
+    <footer><span>Sambu S Nair</span><a href="../">All resources →</a></footer>
+  </body>
+</html>

@@ -7,7 +7,7 @@ title: Resources
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Resources · Sambu S Nair</title>
-<meta name="description" content="Analyse ServiceNow exports, spot-check ticket PDFs, prepare RCAs explore service desk and AI tutorials, and play Kerala Getaway in 2D or 3D.">
+<meta name="description" content="Analyse CSAT surveys and ServiceNow exports, spot-check ticket PDFs, prepare RCAs explore service desk and AI tutorials, and play Kerala Getaway in 2D or 3D.">
 <link rel="stylesheet" href="/blog/blog.css?v=2">
 <style>
 main{padding:clamp(30px,6vw,72px) 0}
@@ -54,6 +54,15 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
 <h2><a href="/resources/dashboard/">ServiceNow dashboard</a></h2>
 <p>Turn an Excel export into a view of backlog, SLA breaches and ownership. Filter by team and priority to see which tickets need attention.</p>
 <div class="links"><a href="/resources/dashboard/">Open dashboard →</a><a href="/resources/dashboard/#example">Try an example</a></div>
+</div>
+</section>
+<section style="--accent:#83e3c1">
+<a href="/resources/csat/"><img src="/resources/csat/cover.svg" alt="Survey example with ten satisfied, two neutral and four dissatisfied responses"></a>
+<div>
+<div class="label" style="color:var(--accent)">Service improvement</div>
+<h2><a href="/resources/csat/">CSAT feedback analyser</a></h2>
+<p>Open an Excel or CSV survey export, compare CSAT and DSAT, and review the comments behind each issue category. Export the results to Excel.</p>
+<div class="links"><a href="/resources/csat/">Analyse feedback →</a><a href="/resources/csat/#example">Try an example</a></div>
 </div>
 </section>
 <section style="--accent:#ffda36">
@@ -107,6 +116,9 @@ body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;hei
 <a href="{{ item.url }}#time-lab">MTTR</a><a href="{{ item.url }}#survey-lab">CSAT</a>
 <a href="{{ item.url }}#burn-lab">SLA burn rate</a><a href="{{ item.url }}#queue-lab">Backlog</a>
 <a href="{{ item.url }}#review">Governance</a><a href="{{ item.url }}#desk-quiz">Service desk quiz</a>
+{% elsif item.lesson == 'itil' %}
+<a href="{{ item.url }}#priority-lab">Priority exercise</a><a href="{{ item.url }}#clock-lab">SLA clock</a>
+<a href="{{ item.url }}#itil-quiz">ITIL quiz</a>
 {% elsif item.lesson == 'ai' %}
 <a href="{{ item.url }}#memory-lab">GPU memory calculator</a><a href="{{ item.url }}#ai-quiz">AI quiz</a>
 {% endif %}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img">
+<title>Dispatch timeline with label printer, parcel and 09:00 departure</title>
+<defs>
+<pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity=".12"/></pattern>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#31412a"/><stop offset="1" stop-color="#101613"/></linearGradient>
+</defs>
+<rect width="960" height="560" fill="url(#bg)"/><rect width="960" height="560" fill="url(#dots)"/>
+<g font-family="Arial,sans-serif"><g stroke-linecap="round" stroke-linejoin="round">
+<path d="M65 435H895" stroke="#6d8059" stroke-width="3"/>
+<g transform="translate(675,145)"><circle r="99" fill="#141f1a" stroke="#cefa66" stroke-width="5"/>
+<path transform="rotate(0)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(30)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(60)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(90)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(120)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(150)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(180)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(210)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(240)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(270)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(300)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/><path transform="rotate(330)" d="M0 -75v9" stroke="#eff9d2" stroke-width="4"/>
+<path d="M-46 0H0V-52" stroke="#cefa66" stroke-width="10" fill="none"/><circle r="8" fill="#cefa66"/></g>
+<path d="M469 310L601 258H819L711 310Z" fill="#ffe5a2"/>
+<path d="M469 310H711V435H469Z" fill="#eabb69"/>
+<path d="M711 310L819 258V384L711 435Z" fill="#a16e39"/>
+<path d="M570 310L687 258H727L611 310V354L570 354Z" fill="#fbf4de"/>
+<path d="M644 405v-35m-12 12 12-12 12 12m20 23v-35m-12 12 12-12 12 12" stroke="#694521" fill="none" stroke-width="5"/>
+<rect x="135" y="117" width="294" height="151" rx="15" fill="#15221e" stroke="#738875" stroke-width="3"/>
+<rect x="168" y="79" width="228" height="150" rx="8" fill="#eef4e6"/>
+<path d="M195 121h170m-170 22h88" stroke="#b3c4b7" stroke-width="9"/>
+<rect x="85" y="191" width="397" height="243" rx="25" fill="#111c17" stroke="#789080" stroke-width="3"/>
+<rect x="85" y="191" width="397" height="102" rx="25" fill="#556b5b"/>
+<circle cx="433" cy="230" r="11" fill="#d5fb53"/>
+<path d="M129 285H438" stroke="#080f0b" stroke-width="29"/>
+<path d="M164 281H404V407Q404 445 370 459H131Q164 438 164 407Z" fill="#f6f9ed"/>
+<text x="186" y="329" fill="#1b2b20" font-size="22" letter-spacing="3" font-weight="bold">DISPATCH</text>
+<rect x="186" y="351" width="3" height="48" fill="#15241b"/><rect x="194" y="351" width="6" height="48" fill="#15241b"/><rect x="202" y="351" width="4" height="48" fill="#15241b"/><rect x="210" y="351" width="2" height="48" fill="#15241b"/><rect x="218" y="351" width="5" height="48" fill="#15241b"/><rect x="226" y="351" width="2" height="48" fill="#15241b"/><rect x="234" y="351" width="2" height="48" fill="#15241b"/><rect x="242" y="351" width="3" height="48" fill="#15241b"/><rect x="250" y="351" width="6" height="48" fill="#15241b"/><rect x="258" y="351" width="4" height="48" fill="#15241b"/><rect x="266" y="351" width="2" height="48" fill="#15241b"/><rect x="274" y="351" width="5" height="48" fill="#15241b"/><rect x="282" y="351" width="2" height="48" fill="#15241b"/><rect x="290" y="351" width="2" height="48" fill="#15241b"/><rect x="298" y="351" width="3" height="48" fill="#15241b"/><rect x="306" y="351" width="6" height="48" fill="#15241b"/><rect x="314" y="351" width="4" height="48" fill="#15241b"/><rect x="322" y="351" width="2" height="48" fill="#15241b"/><rect x="330" y="351" width="5" height="48" fill="#15241b"/><rect x="338" y="351" width="2" height="48" fill="#15241b"/><rect x="346" y="351" width="2" height="48" fill="#15241b"/><rect x="354" y="351" width="3" height="48" fill="#15241b"/><rect x="362" y="351" width="6" height="48" fill="#15241b"/><rect x="370" y="351" width="4" height="48" fill="#15241b"/>
+<path d="M123 505H836" stroke="#8a9b76" stroke-dasharray="5 10" stroke-width="3"/>
+<circle cx="123" cy="505" r="8" fill="#d5fb53"/><circle cx="480" cy="505" r="8" fill="#ffda69"/><circle cx="836" cy="505" r="8" fill="#ffa18a"/>
+<g font-size="22" text-anchor="middle" fill="#fff"><text x="123" y="541">08:40</text><text x="480" y="541">08:55</text><text x="836" y="541">09:00</text></g></g></g></svg>
