@@ -8,8 +8,8 @@
 <body><main><header><a href="/">← Home</a>Sambu S Nair</header>
 <h1>Share your feedback<span style="color:#d5fb53">.</span></h1>
 <p>What worked well? What could I improve?</p>
-<form action="https://formsubmit.co/sambu.snair@gmail.com" method="post">
-<label for="subject">Subject</label><input id="subject" name="Subject" placeholder="What’s this about?" maxlength="120" required pattern=".*\S.*">
+<form action="https://api.web3forms.com/submit" method="post">
+<label for="subject">Subject</label><input id="subject" name="subject" placeholder="What’s this about?" maxlength="120" required pattern=".*\S.*">
 <label for="email">Your email <small>(required)</small></label><input type="email" name="email" autocomplete="email" id="email" required pattern="[^\s@]+@[^\s@]+\.[^\s@]+" title="Enter an email address such as name@example.com" maxlength="254" placeholder="you@example.com">
 <div class="row"><span class="label" id="bodyLabel">Message</span><output id="count">0 / 5000</output></div>
 <div class="editor"><div class="tools" role="group" aria-label="Formatting">
@@ -21,8 +21,10 @@
 <button type="button" data-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting">Tₓ</button></div>
 <div contenteditable="true" role="textbox" aria-multiline="true" aria-required="true" aria-labelledby="bodyLabel" id="body" data-placeholder="Write your feedback here…"></div></div>
 <div id="error" role="alert"></div>
-<input type="hidden" name="_subject"><input type="hidden" name="Message"><input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
-<footer><small>This form uses FormSubmit. Please leave out sensitive information.</small><button type="submit">Send feedback ↗</button></footer>
+<input type="hidden" name="access_key" value="d552bdc4-3926-4226-9e2e-70758b24db2d">
+<input type="hidden" name="from_name" value="Sambu S Nair · Website">
+<input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
+<footer><small>Web3Forms sends your feedback to Sambu and stores a copy. Please leave out sensitive information.</small><button type="submit" disabled>Send feedback ↗</button></footer>
 </form></main>
 <script>
 const form=document.querySelector('form'),box=document.querySelector('#body'),err=document.querySelector('#error'),buttons=document.querySelectorAll('[data-cmd]');
@@ -56,24 +58,33 @@ form.onsubmit=async e=>{
  e.preventDefault();
  const n=refresh();
  if(!n||n>5000){e.preventDefault();if(!n)err.textContent='Please write a message before sending.';box.focus();return}
- form.elements._subject.value='[Website feedback] '+form.elements.Subject.value.trim();
- form.elements.Message.value=serialize(box).trim();
+ if(!form.reportValidity())return;
  const send=form.querySelector('[type=submit]');
+ if(send.disabled)return;
+ const payload=new FormData(form);
+ payload.set('subject','[Website feedback] '+payload.get('subject').trim());
+ payload.set('message',serialize(box).trim());
  send.disabled=true;send.textContent='Sending…';
+ form.inert=true;
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),20000);
+ let reason='We couldn’t reach the feedback service. You can retry or use your email app. ';
  try{
-  const response=await fetch(form.action.replace('.co/','.co/ajax/'),{method:'POST',headers:{Accept:'application/json'},body:new FormData(form),signal:AbortSignal.timeout(15000)});
+  const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:payload,signal:controller.signal});
+  reason=response.status===429?'Too many requests. Please try again later. ':'The feedback service did not accept this message. Please check your details or send by email. ';
   const data=await response.json();
-  if(!response.ok||String(data.success)!=='true'||/activat|confirm your email/i.test(data.message||''))throw Error();
+  if(!response.ok||data.success!==true)throw Error();
   form.hidden=true;
   document.querySelector('h1').textContent='Thank you!';
   document.querySelector('p').textContent='Your feedback was submitted.';
  }catch{
-  err.textContent='Delivery couldn’t be confirmed. Your draft is still here. ';
+  err.textContent=controller.signal.aborted?'The request timed out. Your draft is saved on this page. ':reason;
   const link=document.createElement('a');
   link.textContent='Open in your email app and send';
-  link.href='mailto:sambu.snair@gmail.com?subject='+encodeURIComponent(form.elements._subject.value)+'&body='+encodeURIComponent(form.elements.Message.value+'\n\nReply to: '+form.elements.email.value);
+  link.href='mailto:sambu.snair@gmail.com?subject='+encodeURIComponent(payload.get("subject"))+'&body='+encodeURIComponent(payload.get("message")+'\n\nReply to: '+form.elements.email.value);
   err.append(link);
- }finally{send.disabled=false;send.textContent='Send feedback ↗'}
+ }finally{clearTimeout(timer);form.inert=false;send.disabled=false;send.textContent='Send feedback ↗'}
 };
+form.querySelector('[type=submit]').disabled=false;
 refresh();
 </script></body></html>
