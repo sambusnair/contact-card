@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback · Sambu S Nair</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:radial-gradient(ellipse at top,#1b200e,transparent 60%),#080907;color:#f6f7ef;font:16px/1.5 system-ui;margin:0}main{max-width:680px;margin:auto;padding:clamp(20px,5vw,52px) 20px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:700}a{color:#d5fb53;text-decoration:none}h1{font-size:clamp(36px,7vw,56px);letter-spacing:-.055em;line-height:1.1;margin:36px 0 12px}p,small,output{color:#b9bdb2}p{margin:0 0 28px}label,.label{display:block;font-weight:600;margin:18px 0 7px}small,output{font-size:14px;font-weight:400}input,.editor{border:1px solid #41453b;border-radius:12px;background:#121410;width:100%;font:inherit;color:inherit}input,#body{padding:13px 16px}input:focus,.editor:focus-within,button:focus-visible{outline:2px solid #d5fb53;outline-offset:2px}.tools{display:flex;flex-wrap:wrap;border-bottom:1px solid #383c33;padding:5px;gap:3px}button{font:inherit;color:inherit;border:none;border-radius:8px;cursor:pointer;background:transparent;min-width:40px;min-height:40px}button:hover,button[aria-pressed=true]{background:#343a26;color:#dcff62}#body{min-height:180px;overflow-wrap:anywhere;outline:none}#body:empty:before{content:attr(data-placeholder);color:#979c92;pointer-events:none}footer{margin-top:22px}footer small{max-width:330px}button[type=submit]{background:#d5fb53;color:#111409;font-weight:750;padding:14px 22px;border-radius:30px}button[type=submit]:hover{background:#e4ff93}#error{color:#ffab94;margin:6px 0} @media(max-width:560px){button[type=submit]{width:100%}}
+</style></head>
+<body><main><header><a href="/">← Home</a>Sambu S Nair</header>
+<h1>Share your feedback<span style="color:#d5fb53">.</span></h1>
+<p>What worked well? What could I improve?</p>
+<form action="https://formsubmit.co/sambu.snair@gmail.com" method="post">
+<label for="subject">Subject</label><input id="subject" name="Subject" placeholder="What’s this about?" maxlength="120" required pattern=".*\S.*">
+<label for="email">Your email <small>(optional, for a reply)</small></label><input type="email" name="email" autocomplete="email" id="email" maxlength="254" placeholder="you@example.com">
+<div class="row"><span class="label" id="bodyLabel">Message</span><output id="count">0 / 5000</output></div>
+<div class="editor"><div class="tools" role="group" aria-label="Formatting">
+<button type="button" data-cmd="bold" title="Bold" aria-label="Bold"><b>B</b></button>
+<button type="button" data-cmd="italic" title="Italic" aria-label="Italic"><i>I</i></button>
+<button type="button" data-cmd="underline" title="Underline" aria-label="Underline"><u>U</u></button>
+<button type="button" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">• ☰</button>
+<button type="button" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. ☰</button>
+<button type="button" data-cmd="removeFormat" title="Clear formatting" aria-label="Clear formatting">Tₓ</button></div>
+<div contenteditable="true" role="textbox" aria-multiline="true" aria-required="true" aria-labelledby="bodyLabel" id="body" data-placeholder="Write your feedback here…"></div></div>
+<div id="error" role="alert"></div>
+<input type="hidden" name="_subject"><input type="hidden" name="Message"><input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+<footer><small>FormSubmit delivers your message to Sambu. Please leave out sensitive information.</small><button type="submit">Send feedback ↗</button></footer>
+</form></main>
+<script>
+const form=document.querySelector('form'),box=document.querySelector('#body'),err=document.querySelector('#error'),buttons=document.querySelectorAll('[data-cmd]');
+for(const b of buttons){
+ b.onmousedown=e=>e.preventDefault();
+ b.onclick=()=>{box.focus();document.execCommand(b.dataset.cmd,false,null);refresh()};
+}
+document.addEventListener('selectionchange',()=>{
+ if(box.contains(getSelection().anchorNode))for(const b of buttons)if(b.dataset.cmd!=='removeFormat')b.setAttribute('aria-pressed',String(document.queryCommandState(b.dataset.cmd)));
+});
+box.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+box.ondrop=e=>e.preventDefault();
+function refresh(){
+ const n=box.innerText.trim().length;
+ document.querySelector('#count').textContent=n+' / 5000';
+ err.textContent=n>5000?'Please shorten your message to 5000 characters.':'';
+ return n;
+}
+box.oninput=refresh;
+function serialize(node){
+ if(node.nodeType===3)return node.data;
+ const t=node.nodeName,v=Array.from(node.childNodes,serialize).join('');
+ if(t==='BR')return '\n';
+ if(t==='LI')return (node.parentNode.nodeName==='OL'?(Array.from(node.parentNode.children).indexOf(node)+1)+'. ':'• ')+v.trim()+'\n';
+ if(['DIV','P','UL','OL'].includes(t))return '\n'+v;
+ const mark={B:'**',STRONG:'**',I:'*',EM:'*',U:'__'}[t]||'';
+ return mark+v+mark;
+}
+form.onsubmit=e=>{
+ const n=refresh();
+ if(!n||n>5000){e.preventDefault();if(!n)err.textContent='Please write a message before sending.';box.focus();return}
+ form.elements._subject.value='[Website feedback] '+form.elements.Subject.value.trim();
+ form.elements.Message.value=serialize(box).trim();
+};
+refresh();
+</script></body></html>
