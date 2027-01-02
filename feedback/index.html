@@ -22,7 +22,7 @@
 <div contenteditable="true" role="textbox" aria-multiline="true" aria-required="true" aria-labelledby="bodyLabel" id="body" data-placeholder="Write your feedback here…"></div></div>
 <div id="error" role="alert"></div>
 <input type="hidden" name="_subject"><input type="hidden" name="Message"><input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
-<footer><small>FormSubmit delivers your message to Sambu. Please leave out sensitive information.</small><button type="submit">Send feedback ↗</button></footer>
+<footer><small>This form uses FormSubmit. You can also <a href="mailto:sambu.snair@gmail.com">email Sambu</a>. Please leave out sensitive information.</small><button type="submit">Send feedback ↗</button></footer>
 </form></main>
 <script>
 const form=document.querySelector('form'),box=document.querySelector('#body'),err=document.querySelector('#error'),buttons=document.querySelectorAll('[data-cmd]');
@@ -51,11 +51,28 @@ function serialize(node){
  const mark={B:'**',STRONG:'**',I:'*',EM:'*',U:'__'}[t]||'';
  return mark+v+mark;
 }
-form.onsubmit=e=>{
+form.onsubmit=async e=>{
+ e.preventDefault();
  const n=refresh();
  if(!n||n>5000){e.preventDefault();if(!n)err.textContent='Please write a message before sending.';box.focus();return}
  form.elements._subject.value='[Website feedback] '+form.elements.Subject.value.trim();
  form.elements.Message.value=serialize(box).trim();
+ const send=form.querySelector('[type=submit]');
+ send.disabled=true;send.textContent='Sending…';
+ try{
+  const response=await fetch(form.action.replace('.co/','.co/ajax/'),{method:'POST',headers:{Accept:'application/json'},body:new FormData(form),signal:AbortSignal.timeout(15000)});
+  const data=await response.json();
+  if(!response.ok||String(data.success)!=='true'||/activat|confirm your email/i.test(data.message||''))throw Error();
+  form.hidden=true;
+  document.querySelector('h1').textContent='Thank you!';
+  document.querySelector('p').textContent='Your feedback was submitted.';
+ }catch{
+  err.textContent='Delivery couldn’t be confirmed. Your draft is still here. ';
+  const link=document.createElement('a');
+  link.textContent='Open in your email app and send';
+  link.href='mailto:sambu.snair@gmail.com?subject='+encodeURIComponent(form.elements._subject.value)+'&body='+encodeURIComponent(form.elements.Message.value+(form.elements.email.value?'\\n\\nReply to: '+form.elements.email.value:''));
+  err.append(link);
+ }finally{send.disabled=false;send.textContent='Send feedback ↗'}
 };
 refresh();
 </script></body></html>
