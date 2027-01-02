@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080908">
+<title>Kerala Getaway 2D · Sambu S Nair</title>
+<link rel="stylesheet" href="/blog/blog.css?v=2">
+<style>
+:root{--accent:#d5fb53}
+main{padding:clamp(18px,4vw,48px) 0}
+.game-header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.game-header h1{margin:0;font-size:clamp(1.6rem,4vw,2.6rem)}
+.game-header p{margin:6px 0 0;color:#c9cdc5}
+.game-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.game-actions a{color:var(--accent)}
+#expand-game{border:none;border-radius:8px;background:var(--accent);color:#080908;padding:12px 16px;cursor:pointer;line-height:1.4;font-family:inherit;font-size:.9rem;font-weight:700}
+#expand-game:hover{background:#e5ff92}
+#game-stage{display:block;position:relative;width:100%;aspect-ratio:960/420;overflow:hidden;background:#f8f5ec}
+.game-embed{display:block;width:100%;height:100%;border:0;background:transparent;margin:0}
+#game-stage:is(:fullscreen,:-webkit-full-screen),body.game-fallback-fullscreen #game-stage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;z-index:99999;background:#f8f5ec}
+#game-stage:is(:fullscreen,:-webkit-full-screen) .game-embed,body.game-fallback-fullscreen #game-stage .game-embed{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh * 960 / 420));width:min(100vw,calc(100dvh * 960 / 420));height:min(100vh,calc(100vw * 420 / 960));height:min(100dvh,calc(100vw * 420 / 960));transform:translate(-50%,-50%)}
+body.game-fallback-fullscreen{overflow:hidden}
+@media(orientation:portrait){
+ body.game-fallback-fullscreen #game-stage .game-embed,
+ #game-stage:is(:fullscreen,:-webkit-full-screen) .game-embed{
+  width:min(100vh,calc(100vw * 960 / 420));width:min(100dvh,calc(100vw * 960 / 420));
+  height:min(100vw,calc(100vh * 420 / 960));height:min(100vw,calc(100dvh * 420 / 960));
+  transform:translate(-50%,-50%) rotate(90deg);
+ }
+}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="/" aria-label="Portfolio"><img src="/ssn-monogram.png" width="76" height="76" alt="SSN"></a>
+<nav aria-label="Main"><a href="/">Portfolio</a><a href="/blog/">My Blog</a><a href="/resources/">Resources</a></nav></header>
+<main>
+<div class="game-header">
+<div><div class="label" style="color:var(--accent)">Games · Kerala</div><h1>Kerala Getaway 2D</h1><p>Tap or press Space to jump. Hold for a higher jump.</p></div>
+<div class="game-actions"><a href="/resources/">← Resources</a><button type="button" id="expand-game" aria-controls="game-stage">Play fullscreen ↗</button></div>
+</div>
+<div id="game-stage"><iframe class="game-embed" src="/resources/game.html" title="Kerala Getaway 2D" allowfullscreen webkitallowfullscreen allow="fullscreen"></iframe></div>
+</main>
+<footer><span>Sambu S Nair</span><a href="/resources/">Back to resources</a></footer>
+<script>
+(()=>{
+ const gameStage=document.getElementById("game-stage");
+ function lockLandscape(){
+  try{
+   if(screen.orientation&&screen.orientation.lock){
+    const p=screen.orientation.lock("landscape");
+    if(p&&p.catch)p.catch(()=>{});
+   }
+  }catch(_){}
+ }
+ function toggleGameFullscreen(){
+  const nativeActive=document.fullscreenElement===gameStage||document.webkitFullscreenElement===gameStage;
+  const fallbackActive=document.body.classList.contains("game-fallback-fullscreen");
+  if(nativeActive){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen;
+   if(exit){try{const p=exit.call(document);if(p&&p.catch)p.catch(()=>document.body.classList.add("game-fallback-fullscreen"))}catch(_){document.body.classList.add("game-fallback-fullscreen")}}
+   else document.body.classList.add("game-fallback-fullscreen");
+   return;
+  }
+  if(fallbackActive){document.body.classList.remove("game-fallback-fullscreen");try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(_){};return}
+  const request=gameStage.requestFullscreen||gameStage.webkitRequestFullscreen;
+  if(!request){document.body.classList.add("game-fallback-fullscreen");lockLandscape();return}
+  try{
+   const p=request.call(gameStage);
+   if(p&&p.then)p.then(lockLandscape).catch(()=>{document.body.classList.add("game-fallback-fullscreen");lockLandscape()});
+   else lockLandscape();
+  }catch(_){document.body.classList.add("game-fallback-fullscreen");lockLandscape()}
+ }
+ window.toggleGameFullscreen=toggleGameFullscreen;
+ document.getElementById('expand-game').addEventListener('click',()=>{
+  gameStage.querySelector('iframe').focus();
+  toggleGameFullscreen();
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.body.classList.contains('game-fallback-fullscreen')) toggleGameFullscreen();
+ });
+ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("game-fallback-fullscreen")});
+ document.addEventListener("webkitfullscreenchange",()=>{if(!document.webkitFullscreenElement)document.body.classList.remove("game-fallback-fullscreen")});
+})();
+</script>
+</body>
+</html>
